@@ -241,11 +241,25 @@ html.dark .stage-fg { background-image: image-set(url("/stage/dark/fg-1280.avif"
   .amb-sway-r { animation: amb-sway 8.5s ease-in-out infinite reverse; }
 }
 
-/* Layar sentuh: parallax scroll via CSS scroll-timeline (½ jarak desktop), tanpa JS. */
-@keyframes p-scroll { to { transform: translate3d(0, calc(var(--depth) * -0.5vh), 0); } }
+/* Layar sentuh: parallax scroll via CSS scroll-timeline (½ jarak desktop), tanpa JS.
+   Nilai tetap per kedalaman (tanpa var() di keyframes) supaya jalan di compositor. */
+@keyframes p-scroll-4 { to { transform: translate3d(0, -2vh, 0); } }
+@keyframes p-scroll-7 { to { transform: translate3d(0, -3.5vh, 0); } }
+@keyframes p-scroll-12 { to { transform: translate3d(0, -6vh, 0); } }
+@keyframes p-scroll-20 { to { transform: translate3d(0, -10vh, 0); } }
+@media (pointer: coarse) {
+  /* tanpa parallax mouse & tanpa lapisan bergerak berlebih di HP */
+  .p-mouse { transform: none; will-change: auto; }
+  .stage-fog-near { display: none; }
+  .amb-sway, .amb-sway-r { animation: none !important; }
+}
 @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    .p-scroll { animation: p-scroll linear both; animation-timeline: scroll(root block); }
+    .p-scroll { animation: linear both; animation-timeline: scroll(root block); }
+    .p-scroll[data-depth="4"] { animation-name: p-scroll-4; }
+    .p-scroll[data-depth="7"] { animation-name: p-scroll-7; }
+    .p-scroll[data-depth="12"] { animation-name: p-scroll-12; }
+    .p-scroll[data-depth="20"] { animation-name: p-scroll-20; }
   }
 }
 

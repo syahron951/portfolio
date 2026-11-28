@@ -5,6 +5,7 @@ disebutkan, lalu jalankan:
 
 ```bash
 pnpm assets          # = node scripts/build-assets.mjs
+pnpm render:layers   # render ulang lapisan panggung (pakai model Quaternius bila ada)
 ```
 
 Pipeline melewati aset yang belum ada (dengan peringatan), jadi boleh diunduh bertahap.
@@ -13,7 +14,6 @@ Semua folder `assets-src/` di-ignore git — hanya hasil optimasi di `public/` y
 | # | Aset | Link persis | Simpan sebagai | Lisensi |
 |---|---|---|---|---|
 | 1 | Quaternius — Stylized Nature MegaKit **[Standard]** (gratis, "name your price" → isi 0 / *No thanks, just take me to the downloads*) | https://quaternius.itch.io/stylized-nature-megakit | Ekstrak seluruh zip ke `assets-src/models/megakit/` (biarkan struktur foldernya) | CC0 |
-| 2 | Video Pexels — *Misty forest with sunlight filtering through trees* (pilih kualitas **Full HD 1920×1080**) | https://www.pexels.com/video/misty-forest-with-sunlight-filtering-through-trees-30762707/ | `assets-src/video/fog.mp4` | Pexels License |
 | 3 | Video Pexels — *Close-up of dew on green leaf* (pilih **Full HD**) | https://www.pexels.com/video/close-up-of-dew-on-green-leaf-37602586/ | `assets-src/video/dew.mp4` | Pexels License |
 | 4 | Lottie — *Falling Leaf* (Ryan Roehl) → tombol Download → **Lottie JSON** | https://lottiefiles.com/free-animation/falling-leaf-qnGJWYxJIz | `assets-src/lottie/leaf.json` | Lottie Simple License |
 | 5 | Lottie — *Butterfly flapping wings* (Tarryn Myburgh) → **Lottie JSON** | https://lottiefiles.com/free-animation/butterfly-flapping-wings-t1KCJS5Zu2 | `assets-src/lottie/butterfly.json` | Lottie Simple License |
@@ -28,7 +28,7 @@ Catatan:
 
 ## Sudah otomatis (tidak perlu diunduh)
 - HDRI **Kloppenheim 04** (Greg Zaal, Poly Haven, CC0) — `assets-src/hdri/kloppenheim_04_1k.hdr`
-- Video orbit pulau untuk HP, poster, dan OG image — dirender dari scene sendiri (`pnpm render:island`).
+- Lapisan panggung (pulau per bab, kabut, rumput depan) — dirender dari scene sendiri (`pnpm render:layers`).
 
 ## Opsional — milikmu sendiri
 - Rekaman layar 6–8 detik tiap proyek untuk preview hover di bab Karya:

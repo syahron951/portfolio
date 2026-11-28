@@ -1,26 +1,27 @@
-# Aturan proyek — Portofolio "Kabut Sage"
+# Aturan proyek — Portofolio "Taman Kabut" (2.5D)
 
-Brief lengkap: `docs/BRIEF_KABUT_SAGE.md`. Baca sebelum mengubah desain.
+Brief: `docs/BRIEF_KABUT_SAGE.md` (palet & konten) + konsep pulau taman berkabut sebagai gambar HD
+berlapis (parallax). Baca sebelum mengubah desain.
 
 ## Tema & token
 - Suasana: pagi berkabut di taman yang tenang. Tenang, lapang, rapi, premium.
   **Dilarang:** neon, glow, gradasi ungu, latar hitam, border tebal, efek memantul.
 - Semua warna ada di `src/app/globals.css` (`@theme`). Komponen memakai token **semantik**:
   `bg`, `surface`, `tint`, `line`, `text`, `text-soft`, `accent`, `accent-soft`, `on-accent`.
-  Jangan menulis hex di komponen (pengecualian: scene 3D dan OG image, yang tidak bisa membaca CSS var).
+  Jangan menulis hex di komponen (pengecualian: studio 3D dan OG image, yang tidak bisa membaca CSS var).
 - **Terang = default.** Mode gelap hanya lewat tombol tema di navbar (`html.dark`, disimpan di
   localStorage, dipasang sebelum paint oleh skrip di `layout.tsx`). **Jangan** ikut `prefers-color-scheme`.
   Pakai varian `dark:` Tailwind (sudah dipetakan ke `.dark`).
 - Palet: mist-0 `#F8F8F4`, mist-50 `#F1F0EA`, sage-100 `#E3E8DF`, sage-200 `#B8C9B8`,
   sage-600 `#4F6B5C`, ink `#26332C`, ink-soft `#5E6B62`. Gelap: `#18211C` / `#E8EDE6`.
 - Kontras (AA, sudah dihitung): **`text-soft` tidak boleh di atas `tint` penuh (sage-100, 4.49:1)**;
-  pakai `text`. Section `tint` memakai `bg-tint/50` (aman).
+  pakai `text`. Panel bab di depan panggung: `bg-panel` / `bg-panel-solid` (rgba padat, AA).
 - Font: Plus Jakarta Sans saja. Judul berat 300–500, tracking rapat. Label dalam sentence case, bukan kapital semua.
 - Radius 16px (`--radius-soft`) / 24px (`--radius-plate`). Bayangan: `shadow-mist`.
 
 ## Server vs client
 - Bab & halaman = Server Component. Client hanya bagian interaktif kecil: `SplitHeading`,
-  `TimelineScene`, `CopyEmail`, `HeroScene`, `Navbar`, `ThemeToggle`, `Button`, `Rise`, `Cursor`.
+  `TimelineScene`, `CopyEmail`, `IslandFrames`, `StageMotion`, `Navbar`, `ThemeToggle`, `Button`, `Rise`, `Cursor`.
 - Jangan menambah `"use client"` di bab/section; pisahkan bagian interaktifnya ke komponen kecil.
 
 ## Pembagian animasi (satu elemen = satu library)
@@ -29,30 +30,31 @@ Brief lengkap: `docs/BRIEF_KABUT_SAGE.md`. Baca sebelum mengubah desain.
 | Navbar, tombol (hover/tap), kursor, menu HP, kartu naik (`<Rise>`), tombol salin email | Motion (`motion/react`) |
 | Judul bab (SplitText, scrub), garis timeline Jejak, efek scroll lain | GSAP via `useScrollScene()` dari `MotionRoot` |
 | Intro kata di hero (blur → tajam; tanpa blur di layar sentuh) | CSS `.word-in` (terlihat sejak paint pertama) |
-| Batu hero melayang di HP | CSS `.pebble-float` (hanya `pointer: coarse`, mati saat reduced-motion) |
-| Gerak batu 3D (napas, mouse, scroll) | `useFrame` di R3F |
+| Parallax lapisan panggung saat scroll | GSAP scrub di desktop (`StageMotion`) / CSS `animation-timeline` di layar sentuh |
+| Parallax mouse panggung | CSS var `--mx/--my` ditulis satu rAF (tanpa state React) |
+| Kabut bergeser, pulau mengambang, rumput bergoyang | CSS keyframes (`.amb-*`) |
+| Pergantian pulau antar-bab | CSS transition opacity/scale lewat `data-active` |
 
 - Motion lewat `<LazyMotion strict>` (di `MotionRoot`): komponen **wajib** pakai `m.*`, bukan `motion.*`.
-- Lenis **hanya** di desktop, dimuat via `next/dynamic` (`SmoothScroll.tsx`) → tidak terunduh di layar sentuh.
+- **Tanpa Lenis** (scroll native). **Tanpa `backdrop-filter`** (blur di atas lapisan bergerak = lag).
+- Gerak **hanya** `transform` & `opacity`. Jangan animasikan `filter`, `left/top`, ukuran, atau warna tiap frame.
+- Jangan ada `setState` di handler `pointermove`/scroll; tulis style/CSS var langsung (rAF).
+- Maks. 1 video berputar (`VideoLoop`), maks. 3 Lottie aktif (`LottiePlayer`), hanya saat terlihat.
 - GSAP **hanya** dimuat di desktop (`(pointer: fine) and (min-width: 1024px)`) dan bila motion diizinkan.
   Semua efek GSAP harus aman bila tidak jalan: konten terlihat penuh secara default.
-- `prefers-reduced-motion`: Lenis mati, GSAP tidak dimuat, kursor mati, 3D tidak bergerak sendiri.
+- `prefers-reduced-motion`: GSAP tidak dimuat, kursor mati, lapisan panggung diam, pergantian bab hanya crossfade.
 - Jangan pernah membungkus elemen yang dianimasikan GSAP dengan `<Rise>` atau `motion.*`.
 - Easing lembut: `[0.16, 1, 0.3, 1]` / `var(--ease-mist)`. Durasi 0.6–1.2 detik.
 
-## 3D
-- **Hanya satu** scene WebGL: `src/components/hero/PebbleScene.tsx`. Section lain cukup CSS/SVG.
-- Tier: 2 = `MeshTransmissionMaterial` (desktop) → 1 = `MeshPhysicalMaterial` (desktop CPU/RAM lemah,
-  atau `PerformanceMonitor` turun) → 0 = poster statis (layar sentuh/HP, tanpa WebGL, saveData, fallback).
-- Bundle 3D ±1 MB: dimuat hanya setelah **interaksi pertama** (mouse/scroll/keyboard) saat idle, jadi
-  tidak membebani load awal. `frameloop` jadi `never` saat hero di luar layar.
-- Pencahayaan prosedural (`Lightformer` di `Environment`). **Jangan** pakai `preset` Environment:
-  preset mengunduh HDR ±1 MB dari CDN pihak ketiga.
-- Poster di-render server (`HeroVisual`, `next/image priority`, AVIF/WebP). Poster gelap hanya
-  diunduh saat mode gelap aktif. `HeroScene` (client) memuat 3D dan memberi `data-live` agar poster memudar.
-- Poster `public/hero/pebble-{light,dark}.webp` dirender dari scene. Jika scene diubah, render ulang:
-  di `pnpm dev`, jalankan di console `__pebble.gl.domElement.toDataURL("image/png")`
-  (`preserveDrawingBuffer` hanya aktif di dev), lalu konversi ke webp 1200×1200.
+## Panggung 2.5D & studio offline
+- **Tidak ada canvas WebGL di halaman.** Latar = `src/components/stage/Stage.tsx`: langit (CSS), kabut jauh,
+  pulau per bab (`public/stage/<tema>/island-<k>-<2560|1280>.<avif|webp>`), kabut dekat, rumput depan.
+- Gambar dibuat **offline** dari scene 3D (`src/components/island/*`) lewat `pnpm render:layers`
+  (`scripts/render-layers.mjs`, playwright-core + Chrome terpasang). Route `/studio` hanya ada saat `STUDIO=1`
+  (`pageExtensions`), jadi three/R3F/drei (devDependencies) **tidak pernah** masuk bundle produksi.
+- Anggaran per lapisan: ≤ 120 KB (2560) / ≤ 60 KB (1280). Skrip menurunkan kualitas otomatis.
+- Model Quaternius: taruh `island.glb` di `public/island/` (lewat `pnpm assets`), lalu `pnpm render:layers`.
+- Gambar pulau bab dipasang hanya saat bab didekati (`IslandFrames`) — elemen fixed tidak boleh memuat semua di awal.
 
 ## Konten — aturan keras
 - Semua teks & data di `src/content/*` dan `src/config/site.ts`, bukan di komponen.
@@ -66,10 +68,8 @@ Brief lengkap: `docs/BRIEF_KABUT_SAGE.md`. Baca sebelum mengubah desain.
 
 ## Performa
 - Analisis bundle: `ANALYZE=true pnpm exec next build --webpack` → `.next/analyze/client.html`.
-- Di layar sentuh yang terunduh hanya runtime Next, React, Motion (LazyMotion), dan kode app (±194 KB gz).
-  three/R3F/drei, GSAP, dan Lenis tidak terunduh.
-- Lighthouse lokal (mesin dev, angka bergantung beban mesin): desktop ±98, mobile ±67 (simulasi).
-  Angka acuan sebenarnya: PageSpeed Insights pada URL preview Vercel.
+- Ukur FPS/frame dengan rekaman 10 dtk mouse + scroll di build produksi (bukan dev), juga dengan CPU 4×.
+- Angka acuan Lighthouse sebenarnya: PageSpeed Insights pada URL preview Vercel.
 
 ## Kerja
 - Sebelum selesai: `pnpm build`, `pnpm exec tsc --noEmit`, `pnpm lint` harus bersih.

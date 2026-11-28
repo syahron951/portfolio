@@ -1,16 +1,17 @@
-# Portofolio M. Abdullah Syahroni — "Kabut Sage"
+# Portofolio M. Abdullah Syahroni — "Taman Kabut"
 
-Portofolio pribadi: satu halaman panjang dengan enam bab (Pagi, Akar, Jejak, Karya, Alat, Sapa)
-dan tiga studi kasus di `/work/[slug]`. Tema terang "pagi berkabut" sebagai default; mode gelap
-"hutan malam" lewat tombol tema di navbar.
+Satu halaman panjang dengan enam bab (Pagi, Akar, Jejak, Karya, Alat, Sapa) dan tiga studi kasus di
+`/work/[slug]`. Latarnya pulau taman yang melayang di kabut pagi, berupa **gambar HD berlapis (2.5D)**
+yang bergerak parallax saat scroll. Gambar itu dirender offline dari scene 3D, jadi halaman sendiri
+tidak menjalankan WebGL. Tema terang default; mode gelap "hutan malam" lewat tombol di navbar.
 
 ## Stack
 
-- **Next.js 16** (App Router, semua halaman statis) · **React 19** · **TypeScript strict** · **Tailwind CSS 4**
-- **Motion** (`motion/react`): animasi UI (navbar, tombol, kursor, kartu naik, menu HP)
-- **GSAP + ScrollTrigger + SplitText**: koreografi scroll, dimuat dinamis **khusus desktop**
-- **Lenis** (`lenis/react`): smooth scroll khusus desktop (dimuat dinamis), disinkronkan ke `gsap.ticker`
-- **React Three Fiber + drei**: satu scene 3D di hero (batu kaca)
+- **Next.js 16** (App Router, statis) · **React 19** · **TypeScript strict** · **Tailwind CSS 4**
+- **GSAP + ScrollTrigger + SplitText**: parallax & koreografi scroll, dimuat dinamis **khusus desktop**
+- **Motion** (`motion/react`, LazyMotion): animasi UI
+- **lottie-web (light)**: ikon & ilustrasi bergerak (lazy, hanya saat terlihat)
+- **Studio offline** (devDependencies): three + React Three Fiber + drei → `pnpm render:layers`
 
 ## Menjalankan
 
@@ -21,6 +22,8 @@ pnpm build      # build produksi
 pnpm lint
 pnpm exec tsc --noEmit
 ANALYZE=true pnpm exec next build --webpack   # laporan bundle di .next/analyze/
+pnpm assets          # optimasi aset unduhan (ASSET_SHOPPING_LIST.md)
+pnpm render:layers   # render ulang lapisan panggung dari scene 3D (studio offline)
 ```
 
 > pnpm 11 meminta persetujuan build script. `sharp` dan `unrs-resolver` sudah disetujui di
@@ -31,28 +34,21 @@ ANALYZE=true pnpm exec next build --webpack   # laporan bundle di .next/analyze/
 ```
 src/
   app/
-    layout.tsx            font, metadata, MotionRoot, navbar, footer, kursor
-    page.tsx              enam bab beranda
-    work/[slug]/          halaman studi kasus (+ opengraph-image)
-    opengraph-image.tsx   OG image dinamis (next/og)
-    robots.ts sitemap.ts not-found.tsx globals.css (design tokens)
+    layout.tsx            font, metadata, navbar, footer, kursor, indikator progres
+    page.tsx              panggung + enam bab
+    work/[slug]/          studi kasus (+ opengraph-image)
+    credits/              atribusi aset
+    studio/page.studio.tsx  studio render 3D — hanya ada saat STUDIO=1
   components/
-    hero/                 Hero, HeroVisual (poster, server), HeroScene (pemuat 3D), PebbleScene (R3F)
-    sections/             About, Journey, Work, Skills, Contact
-    work/                 ArchitectureDiagram (SVG)
-    MotionRoot.tsx        LazyMotion + GSAP loader, useGsap(), useScrollScene()
-    SmoothScroll.tsx      Lenis (desktop saja)
-    Chapter.tsx SplitHeading.tsx TimelineScene.tsx CopyEmail.tsx ThemeToggle.tsx
-    Navbar.tsx Footer.tsx Button.tsx Rise.tsx Cursor.tsx
-  content/                SEMUA teks & data: home, chapters, experience, projects, skills
-  config/site.ts          identitas: nama, peran, email, sosial, URL situs
-  lib/                    motion-prefs, theme (+ theme-script), motion-features, og
-public/
-  hero/pebble-{light,dark}.webp   poster statis 3D (fallback & LCP)
-  work/<slug>/cover.webp          cover proyek (placeholder; ganti dengan screenshot asli)
-docs/
-  BRIEF_KABUT_SAGE.md     brief desain
-  archive/                dokumen & desain era "Odyssey" (tidak dipakai)
+    stage/                Stage (lapisan), IslandFrames (pulau per bab), StageMotion (parallax)
+    island/               scene 3D untuk studio (pulau, angin, kabut, rumput)
+    sections/ hero/ work/ fx/   bab, hero, diagram, efek (video, Lottie, tilt, transisi)
+  content/                SEMUA teks & data (termasuk credits)
+  config/site.ts          identitas & URL situs
+scripts/
+  render-layers.mjs       studio → public/stage/<tema>/*.avif|webp
+  build-assets.mjs        HDRI, model, video, Lottie → public/
+public/stage/             lapisan panggung hasil render (AVIF + WebP, 2560 & 1280)
 ```
 
 ## Mengedit konten
