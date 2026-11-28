@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react";
 import { chapters } from "@/content/chapters";
 import { site } from "@/config/site";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const links = chapters.slice(1);
@@ -80,6 +81,8 @@ export default function Navbar() {
             ))}
           </ul>
 
+          <div className="flex items-center gap-1">
+          <ThemeToggle />
           <button
             ref={toggleRef}
             type="button"
@@ -98,6 +101,7 @@ export default function Navbar() {
               />
             </span>
           </button>
+          </div>
         </nav>
 
         <AnimatePresence>

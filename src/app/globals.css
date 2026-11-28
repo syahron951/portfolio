@@ -1,9 +1,12 @@
 @import "tailwindcss";
 
+/* Mode gelap = kelas .dark di <html> (tombol di navbar), BUKAN otomatis ikut sistem. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ===========================================================================
    KABUT SAGE — design tokens (single source of truth).
-   Pagi berkabut di taman yang tenang. Terang = default; "hutan malam" mengikuti
-   prefers-color-scheme. Komponen memakai token SEMANTIK (bg, surface, text, …),
+   Pagi berkabut di taman yang tenang. Terang = default; "hutan malam" hanya bila
+   pengunjung memilihnya lewat tombol tema (html.dark). Komponen memakai token SEMANTIK (bg, surface, text, …),
    bukan hex. Kontras sudah dicek (lihat CLAUDE.md):
      - ink-soft TIDAK boleh di atas sage-100 (4.49:1) → pakai ink.
    =========================================================================== */
@@ -39,27 +42,26 @@
   --ease-mist: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out, tanpa pantulan */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* "Hutan malam" — hijau sangat tua, bukan hitam. */
-    --color-bg: var(--color-forest);
-    --color-surface: #1f2a24;
-    --color-tint: #26332c;
-    --color-line: rgb(184 201 184 / 0.18);
-    --color-text: #e8ede6;
-    --color-text-soft: #a9b5ac;
-    --color-accent: var(--color-sage-200);
-    --color-accent-soft: #4f6b5c;
-    --color-on-accent: var(--color-forest);
-    --shadow-mist: 0 1px 2px rgb(0 0 0 / 0.2), 0 16px 40px -16px rgb(0 0 0 / 0.45);
-  }
+html.dark {
+  /* "Hutan malam" — hijau sangat tua, bukan hitam. */
+  color-scheme: dark;
+  --color-bg: var(--color-forest);
+  --color-surface: #1f2a24;
+  --color-tint: #26332c;
+  --color-line: rgb(184 201 184 / 0.18);
+  --color-text: #e8ede6;
+  --color-text-soft: #a9b5ac;
+  --color-accent: var(--color-sage-200);
+  --color-accent-soft: #4f6b5c;
+  --color-on-accent: var(--color-forest);
+  --shadow-mist: 0 1px 2px rgb(0 0 0 / 0.2), 0 16px 40px -16px rgb(0 0 0 / 0.45);
 }
 
 /* ---------- Dasar ---------- */
 html {
   background: var(--color-bg);
   color: var(--color-text);
-  color-scheme: light dark;
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -91,10 +93,8 @@ body::after {
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-@media (prefers-color-scheme: dark) {
-  body::before { background: linear-gradient(180deg, #1c2620 0%, var(--color-forest) 100%); }
-  body::after { opacity: 0.04; }
-}
+html.dark body::before { background: linear-gradient(180deg, #1c2620 0%, var(--color-forest) 100%); }
+html.dark body::after { opacity: 0.04; }
 
 ::selection { background: var(--color-accent-soft); color: var(--color-text); }
 
@@ -148,6 +148,15 @@ html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
     from { opacity: 0; filter: blur(10px); transform: translateY(0.18em); }
     to { opacity: 1; filter: blur(0); transform: none; }
   }
+}
+
+/* Batu hero di HP: melayang pelan, CSS saja (tanpa WebGL). Mati saat reduced-motion. */
+@keyframes pebble-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(-1.5deg); }
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .pebble-float { animation: pebble-float 7s ease-in-out infinite; }
 }
 
 @media (prefers-reduced-motion: reduce) {

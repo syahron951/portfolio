@@ -1,15 +1,15 @@
 # Portofolio M. Abdullah Syahroni — "Kabut Sage"
 
 Portofolio pribadi: satu halaman panjang dengan enam bab (Pagi, Akar, Jejak, Karya, Alat, Sapa)
-dan tiga studi kasus di `/work/[slug]`. Tema terang "pagi berkabut" dengan mode gelap "hutan malam"
-yang mengikuti setelan sistem.
+dan tiga studi kasus di `/work/[slug]`. Tema terang "pagi berkabut" sebagai default; mode gelap
+"hutan malam" lewat tombol tema di navbar.
 
 ## Stack
 
 - **Next.js 16** (App Router, semua halaman statis) · **React 19** · **TypeScript strict** · **Tailwind CSS 4**
 - **Motion** (`motion/react`): animasi UI (navbar, tombol, kursor, kartu naik, menu HP)
 - **GSAP + ScrollTrigger + SplitText**: koreografi scroll, dimuat dinamis **khusus desktop**
-- **Lenis** (`lenis/react`): smooth scroll, disinkronkan ke `gsap.ticker` saat GSAP aktif
+- **Lenis** (`lenis/react`): smooth scroll khusus desktop (dimuat dinamis), disinkronkan ke `gsap.ticker`
 - **React Three Fiber + drei**: satu scene 3D di hero (batu kaca)
 
 ## Menjalankan
@@ -20,6 +20,7 @@ pnpm dev        # http://localhost:3000
 pnpm build      # build produksi
 pnpm lint
 pnpm exec tsc --noEmit
+ANALYZE=true pnpm exec next build --webpack   # laporan bundle di .next/analyze/
 ```
 
 > pnpm 11 meminta persetujuan build script. `sharp` dan `unrs-resolver` sudah disetujui di
@@ -36,14 +37,16 @@ src/
     opengraph-image.tsx   OG image dinamis (next/og)
     robots.ts sitemap.ts not-found.tsx globals.css (design tokens)
   components/
-    hero/                 Hero, HeroVisual (poster + lazy 3D), PebbleScene (R3F)
+    hero/                 Hero, HeroVisual (poster, server), HeroScene (pemuat 3D), PebbleScene (R3F)
     sections/             About, Journey, Work, Skills, Contact
     work/                 ArchitectureDiagram (SVG)
-    MotionRoot.tsx        Lenis + GSAP loader, useGsap(), useScrollScene()
-    Chapter.tsx Navbar.tsx Footer.tsx Button.tsx Rise.tsx Cursor.tsx
+    MotionRoot.tsx        LazyMotion + GSAP loader, useGsap(), useScrollScene()
+    SmoothScroll.tsx      Lenis (desktop saja)
+    Chapter.tsx SplitHeading.tsx TimelineScene.tsx CopyEmail.tsx ThemeToggle.tsx
+    Navbar.tsx Footer.tsx Button.tsx Rise.tsx Cursor.tsx
   content/                SEMUA teks & data: home, chapters, experience, projects, skills
   config/site.ts          identitas: nama, peran, email, sosial, URL situs
-  lib/                    motion-prefs (media query hooks), og (OG image)
+  lib/                    motion-prefs, theme (+ theme-script), motion-features, og
 public/
   hero/pebble-{light,dark}.webp   poster statis 3D (fallback & LCP)
   work/<slug>/cover.webp          cover proyek (placeholder; ganti dengan screenshot asli)

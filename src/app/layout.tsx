@@ -6,6 +6,7 @@ import MotionRoot from "@/components/MotionRoot";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
+import { themeInitScript } from "@/lib/theme-script";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -16,12 +17,10 @@ const jakarta = Plus_Jakarta_Sans({
 
 const title = `${site.name} · ${site.roles.join(" & ")}`;
 
+// Terang = default; gelap hanya lewat tombol tema (tidak ikut sistem).
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1f0ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#18211c" },
-  ],
+  colorScheme: "light",
+  themeColor: "#f1f0ea",
 };
 
 export const metadata: Metadata = {
@@ -43,7 +42,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={jakarta.variable}>
+    <html lang="id" className={jakarta.variable} suppressHydrationWarning>
+      <head>
+        {/* Pasang .dark sebelum paint bila pengunjung pernah memilih gelap (tanpa kedip). */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <a href="#main" className="skip-link">
           Lewati ke konten

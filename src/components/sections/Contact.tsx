@@ -1,9 +1,8 @@
-"use client";
+// Bab "Sapa" (Server Component). Hanya tombol salin email yang client.
 
-import { useState } from "react";
-import { AnimatePresence, m } from "motion/react";
 import Chapter from "@/components/Chapter";
 import Button from "@/components/Button";
+import CopyEmail from "@/components/CopyEmail";
 import { site } from "@/config/site";
 import { contact } from "@/content/home";
 
@@ -14,18 +13,6 @@ const socials = [
 ];
 
 export default function Contact() {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(site.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      window.location.href = `mailto:${site.email}`;
-    }
-  }
-
   return (
     <Chapter id="sapa" title={contact.title} intro={contact.intro}>
       <a
@@ -37,26 +24,7 @@ export default function Contact() {
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <Button href={`mailto:${site.email}`}>Kirim email</Button>
-        <button
-          type="button"
-          onClick={copy}
-          className="relative inline-flex min-h-12 items-center rounded-full px-6 font-medium ring-1 ring-line transition-colors hover:bg-tint"
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <m.span
-              key={copied ? "ok" : "copy"}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {copied ? "Email tersalin" : "Salin alamat email"}
-            </m.span>
-          </AnimatePresence>
-        </button>
-        <span role="status" className="sr-only">
-          {copied ? "Alamat email tersalin" : ""}
-        </span>
+        <CopyEmail email={site.email} />
       </div>
 
       <ul className="mt-14 flex flex-wrap gap-x-8 gap-y-2" aria-label="Media sosial">

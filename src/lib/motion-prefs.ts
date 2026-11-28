@@ -26,7 +26,3 @@ export function useReducedMotion() {
 export function useIsDesktop() {
   return useMedia(DESKTOP_QUERY);
 }
-
-export function useDarkScheme() {
-  return useMedia("(prefers-color-scheme: dark)");
-}

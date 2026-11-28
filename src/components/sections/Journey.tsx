@@ -1,45 +1,16 @@
-"use client";
+// Timeline vertikal (Server Component). Garis sage-200 terisi mengikuti scroll
+// lewat TimelineScene (GSAP, desktop). Tanpa GSAP garis tampil penuh.
 
-// Timeline vertikal. Garis sage-200 terisi mengikuti scroll (GSAP, desktop).
-// Tanpa GSAP (HP / reduced-motion) garis tampil penuh.
-
-import { useRef } from "react";
 import Chapter from "@/components/Chapter";
-import { useScrollScene } from "@/components/MotionRoot";
+import TimelineScene from "@/components/TimelineScene";
 import { experience, formatRange } from "@/content/experience";
 import { journey } from "@/content/home";
 
 export default function Journey() {
-  const list = useRef<HTMLOListElement>(null);
-
-  useScrollScene(list, ({ gsap }, root) => {
-    const fill = root.querySelector("[data-fill]");
-    gsap.fromTo(
-      fill,
-      { scaleY: 0 },
-      {
-        scaleY: 1,
-        ease: "none",
-        scrollTrigger: { trigger: root, start: "top 70%", end: "bottom 60%", scrub: 0.8 },
-      },
-    );
-    gsap.utils.toArray<HTMLElement>("[data-dot]", root).forEach((dot) => {
-      gsap.fromTo(
-        dot,
-        { backgroundColor: "var(--color-bg)" },
-        {
-          backgroundColor: "var(--color-accent)",
-          duration: 0.6,
-          ease: "power3.out",
-          scrollTrigger: { trigger: dot, start: "top 62%", toggleActions: "play none none reverse" },
-        },
-      );
-    });
-  });
-
   return (
     <Chapter id="jejak" title={journey.title} tint>
-      <ol ref={list} className="relative grid gap-14 pl-8 sm:pl-10">
+      <TimelineScene>
+      <ol className="relative grid gap-14 pl-8 sm:pl-10">
         <span aria-hidden className="absolute bottom-2 left-[5px] top-2 w-px bg-line" />
         <span
           aria-hidden
@@ -74,6 +45,7 @@ export default function Journey() {
           </li>
         ))}
       </ol>
+      </TimelineScene>
     </Chapter>
   );
 }

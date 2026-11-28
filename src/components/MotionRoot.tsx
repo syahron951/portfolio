@@ -5,11 +5,11 @@
 //   sentuh scroll tetap native, jadi Lenis hanya menambah beban di HP.
 // - GSAP + ScrollTrigger + SplitText dimuat dinamis HANYA di desktop
 //   (mouse + layar lebar). Di HP/sentuh GSAP tidak diunduh sama sekali.
-// - Saat GSAP aktif, Lenis digerakkan oleh gsap.ticker (satu loop rAF).
+// - Lenis ada di SmoothScroll.tsx, dimuat via next/dynamic hanya di desktop.
 // Komponen memakai useGsap() untuk koreografi scroll; null = jangan animasikan.
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { ReactLenis, useLenis } from "lenis/react";
+import { createContext, useContext, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { LazyMotion } from "motion/react";
 import type { gsap as Gsap } from "gsap";
 import type { ScrollTrigger as ScrollTriggerT } from "gsap/ScrollTrigger";
@@ -24,6 +24,7 @@ export type GsapKit = {
 
 const GsapContext = createContext<GsapKit | null>(null);
 const loadMotionFeatures = () => import("@/lib/motion-features").then((r) => r.default);
+const SmoothScroll = dynamic(() => import("./SmoothScroll"), { ssr: false });
 
 /** GSAP kit when scroll choreography is allowed (desktop, motion OK), else null. */
 export function useGsap() {
@@ -49,23 +50,6 @@ export function useScrollScene(
   }, [kit]);
 }
 
-function TickerBridge({ kit }: { kit: GsapKit }) {
-  const lenis = useLenis();
-  useEffect(() => {
-    if (!lenis) return;
-    const { gsap, ScrollTrigger } = kit;
-    const raf = (time: number) => lenis.raf(time * 1000);
-    const off = lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
-    return () => {
-      off();
-      gsap.ticker.remove(raf);
-    };
-  }, [lenis, kit]);
-  return null;
-}
-
 export default function MotionRoot({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
   const desktop = useIsDesktop();
@@ -87,16 +71,11 @@ export default function MotionRoot({ children }: { children: React.ReactNode }) 
   }, [reduced, desktop, loaded]);
 
   const kit = loaded && desktop && !reduced ? loaded : null;
-  const options = useMemo(
-    () => ({ autoRaf: !kit, anchors: true, lerp: 0.09 }),
-    [kit],
-  );
 
   return (
     <LazyMotion features={loadMotionFeatures} strict>
       <GsapContext.Provider value={kit}>
-        {desktop && !reduced && <ReactLenis root options={options} />}
-        {kit && <TickerBridge kit={kit} />}
+        {desktop && !reduced && <SmoothScroll kit={kit} />}
         {children}
       </GsapContext.Provider>
     </LazyMotion>

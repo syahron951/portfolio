@@ -8,6 +8,9 @@ Brief lengkap: `docs/BRIEF_KABUT_SAGE.md`. Baca sebelum mengubah desain.
 - Semua warna ada di `src/app/globals.css` (`@theme`). Komponen memakai token **semantik**:
   `bg`, `surface`, `tint`, `line`, `text`, `text-soft`, `accent`, `accent-soft`, `on-accent`.
   Jangan menulis hex di komponen (pengecualian: scene 3D dan OG image, yang tidak bisa membaca CSS var).
+- **Terang = default.** Mode gelap hanya lewat tombol tema di navbar (`html.dark`, disimpan di
+  localStorage, dipasang sebelum paint oleh skrip di `layout.tsx`). **Jangan** ikut `prefers-color-scheme`.
+  Pakai varian `dark:` Tailwind (sudah dipetakan ke `.dark`).
 - Palet: mist-0 `#F8F8F4`, mist-50 `#F1F0EA`, sage-100 `#E3E8DF`, sage-200 `#B8C9B8`,
   sage-600 `#4F6B5C`, ink `#26332C`, ink-soft `#5E6B62`. Gelap: `#18211C` / `#E8EDE6`.
 - Kontras (AA, sudah dihitung): **`text-soft` tidak boleh di atas `tint` penuh (sage-100, 4.49:1)**;
@@ -15,16 +18,22 @@ Brief lengkap: `docs/BRIEF_KABUT_SAGE.md`. Baca sebelum mengubah desain.
 - Font: Plus Jakarta Sans saja. Judul berat 300–500, tracking rapat. Label dalam sentence case, bukan kapital semua.
 - Radius 16px (`--radius-soft`) / 24px (`--radius-plate`). Bayangan: `shadow-mist`.
 
+## Server vs client
+- Bab & halaman = Server Component. Client hanya bagian interaktif kecil: `SplitHeading`,
+  `TimelineScene`, `CopyEmail`, `HeroScene`, `Navbar`, `ThemeToggle`, `Button`, `Rise`, `Cursor`.
+- Jangan menambah `"use client"` di bab/section; pisahkan bagian interaktifnya ke komponen kecil.
+
 ## Pembagian animasi (satu elemen = satu library)
 | Apa | Library |
 |---|---|
 | Navbar, tombol (hover/tap), kursor, menu HP, kartu naik (`<Rise>`), tombol salin email | Motion (`motion/react`) |
 | Judul bab (SplitText, scrub), garis timeline Jejak, efek scroll lain | GSAP via `useScrollScene()` dari `MotionRoot` |
-| Intro kata di hero (blur → tajam) | CSS `.word-in` (terlihat sejak paint pertama, aman untuk LCP) |
+| Intro kata di hero (blur → tajam; tanpa blur di layar sentuh) | CSS `.word-in` (terlihat sejak paint pertama) |
+| Batu hero melayang di HP | CSS `.pebble-float` (hanya `pointer: coarse`, mati saat reduced-motion) |
 | Gerak batu 3D (napas, mouse, scroll) | `useFrame` di R3F |
 
 - Motion lewat `<LazyMotion strict>` (di `MotionRoot`): komponen **wajib** pakai `m.*`, bukan `motion.*`.
-- Lenis **hanya** di desktop (scroll sentuh tetap native).
+- Lenis **hanya** di desktop, dimuat via `next/dynamic` (`SmoothScroll.tsx`) → tidak terunduh di layar sentuh.
 - GSAP **hanya** dimuat di desktop (`(pointer: fine) and (min-width: 1024px)`) dan bila motion diizinkan.
   Semua efek GSAP harus aman bila tidak jalan: konten terlihat penuh secara default.
 - `prefers-reduced-motion`: Lenis mati, GSAP tidak dimuat, kursor mati, 3D tidak bergerak sendiri.
@@ -39,6 +48,8 @@ Brief lengkap: `docs/BRIEF_KABUT_SAGE.md`. Baca sebelum mengubah desain.
   tidak membebani load awal. `frameloop` jadi `never` saat hero di luar layar.
 - Pencahayaan prosedural (`Lightformer` di `Environment`). **Jangan** pakai `preset` Environment:
   preset mengunduh HDR ±1 MB dari CDN pihak ketiga.
+- Poster di-render server (`HeroVisual`, `next/image priority`, AVIF/WebP). Poster gelap hanya
+  diunduh saat mode gelap aktif. `HeroScene` (client) memuat 3D dan memberi `data-live` agar poster memudar.
 - Poster `public/hero/pebble-{light,dark}.webp` dirender dari scene. Jika scene diubah, render ulang:
   di `pnpm dev`, jalankan di console `__pebble.gl.domElement.toDataURL("image/png")`
   (`preserveDrawingBuffer` hanya aktif di dev), lalu konversi ke webp 1200×1200.
@@ -53,9 +64,12 @@ Brief lengkap: `docs/BRIEF_KABUT_SAGE.md`. Baca sebelum mengubah desain.
 - HITA: studi kasus di situs HITA (mis. Bank Indonesia) adalah klien HITA, **bukan** klien Syahroni.
 - Bahasa utama Indonesia. Bahasa Inggris nanti = berkas konten paralel, tanpa mengubah komponen.
 
-## Performa (Lighthouse lokal, build produksi)
-- Desktop ±99 / 100 / 100 / 100. Mobile (simulasi localhost) ±75: LCP tersimulasi ±5 s walau LCP
-  teramati ±0,5 s. Ukur ulang di preview Vercel (PageSpeed Insights) sebelum mengoptimasi lebih jauh.
+## Performa
+- Analisis bundle: `ANALYZE=true pnpm exec next build --webpack` → `.next/analyze/client.html`.
+- Di layar sentuh yang terunduh hanya runtime Next, React, Motion (LazyMotion), dan kode app (±194 KB gz).
+  three/R3F/drei, GSAP, dan Lenis tidak terunduh.
+- Lighthouse lokal (mesin dev, angka bergantung beban mesin): desktop ±98, mobile ±67 (simulasi).
+  Angka acuan sebenarnya: PageSpeed Insights pada URL preview Vercel.
 
 ## Kerja
 - Sebelum selesai: `pnpm build`, `pnpm exec tsc --noEmit`, `pnpm lint` harus bersih.
