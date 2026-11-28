@@ -1,18 +1,16 @@
+import Hero from "@/components/hero/Hero";
 import Chapter from "@/components/Chapter";
 
-// TEMPORARY (Tahap 1): kerangka untuk cek fondasi. Diganti di Tahap 3.
+// TEMPORARY (Tahap 2): hero 3D + kerangka. Bab lain diisi di Tahap 3.
 export default function HomePage() {
   return (
     <>
-      <section id="pagi" className="flex min-h-svh items-center px-8">
-        <h1 className="text-6xl font-light">M. Abdullah Syahroni</h1>
-      </section>
-      <Chapter id="akar" title="Membangun sistem yang benar-benar dipakai.">
-        <p>Fondasi.</p>
+      <Hero />
+      <Chapter id="akar" title="Belajar dari sistem yang dipakai setiap hari.">
+        <p>Isi menyusul.</p>
       </Chapter>
-      <Chapter id="jejak" title="Jejak" tint>
-        <p>Fondasi.</p>
-      </Chapter>
+      <section id="karya" className="h-screen" />
+      <section id="sapa" className="h-screen" />
     </>
   );
 }
