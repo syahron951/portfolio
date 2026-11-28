@@ -45,3 +45,6 @@ pnpm-workspace.yaml
 
 # aset sumber (asli, besar) — hasil optimasi ada di public/
 /assets-src/
+
+# master PNG studio (besar) — yang di-commit hanya AVIF/WebP
+/public/stage/**/*.master.png

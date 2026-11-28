@@ -317,26 +317,33 @@ function QuaterniusModels() {
   );
 }
 
-export default function Island({ hasModels, grass = 3000 }: { hasModels: boolean; grass?: number }) {
+export type IslandPart = "base" | "path" | "grass" | "flowers" | "trees" | "bushes" | "rocks";
+const ALL_PARTS: IslandPart[] = ["base", "path", "grass", "flowers", "trees", "bushes", "rocks"];
+
+/** `parts` = bagian yang dirender (studio memakai sebagian untuk lapisan depan). */
+export default function Island({
+  hasModels,
+  grass = 3000,
+  parts = ALL_PARTS,
+}: {
+  hasModels: boolean;
+  grass?: number;
+  parts?: IslandPart[];
+}) {
+  const on = (p: IslandPart) => parts.includes(p);
   return (
     <group>
-      <IslandBase />
-      <PathStones />
-      <Grass count={grass} />
-      <Flowers count={70} />
-      {hasModels ? (
+      {on("base") && <IslandBase />}
+      {on("path") && <PathStones />}
+      {on("grass") && <Grass count={grass} />}
+      {on("flowers") && <Flowers count={70} />}
+      {hasModels && on("trees") ? (
         <QuaterniusModels />
       ) : (
         <>
-          {TREES.map((t) => (
-            <ProcTree key={t.seed} {...t} />
-          ))}
-          {BUSHES.map((b) => (
-            <ProcBush key={b.seed} {...b} />
-          ))}
-          {ROCKS.map((r) => (
-            <ProcRock key={r.seed} {...r} />
-          ))}
+          {on("trees") && TREES.map((t) => <ProcTree key={t.seed} {...t} />)}
+          {on("bushes") && BUSHES.map((b) => <ProcBush key={b.seed} {...b} />)}
+          {on("rocks") && ROCKS.map((r) => <ProcRock key={r.seed} {...r} />)}
         </>
       )}
     </group>

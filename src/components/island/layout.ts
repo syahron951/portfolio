@@ -71,7 +71,7 @@ export const CAMERA_KEYS: { pos: V3; target: V3 }[] = [
   // Jejak — menyusuri jalan setapak dari tepi depan
   { pos: [3.6, 1.7, 8.4], target: [-2.8, 0.4, 0.2] },
   // Karya — mengitari ke sisi lain, agak tinggi
-  { pos: [-10.5, 4.6, 8.5], target: [-3.8, 0.4, -1.5] },
+  { pos: [-10.5, 4.6, 8.5], target: [-2.0, 0.4, -1.0] },
   // Alat — padang bunga dari samping
   { pos: [10.5, 3.4, -5.0], target: [-1.6, 0.3, 1.4] },
   // Sapa — naik ke atas pulau, langit terbuka
