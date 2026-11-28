@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  html,body{margin:0;padding:0;background:#08090d;}
+  *{box-sizing:border-box;}
+  ::selection{background:rgba(232,182,90,0.18);color:#ffd79a;}
+  ::-webkit-scrollbar{width:9px;}
+  ::-webkit-scrollbar-track{background:#08090d;}
+  ::-webkit-scrollbar-thumb{background:#1b1e27;border-radius:5px;}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.18);}
+  @keyframes od-blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+  @keyframes od-breathe{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(1);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.1);}}
+  @keyframes od-drift{0%{transform:translateY(-7px);opacity:.2;}50%{opacity:1;}100%{transform:translateY(8px);opacity:.2;}}
+  @keyframes od-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;}}
+</style>
+</helmet>
+
+<div ref="{{ setRoot }}" style="position:relative;min-height:100vh;background:#08090d;color:#ececf1;font-family:'Inter',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;--bg:#08090d;--bg-elev:#0e1016;--bg-elev-2:#14161d;--text:#ececf1;--text-dim:#aab0bd;--text-faint:#7f8593;--line:rgba(255,255,255,0.10);--line-strong:rgba(255,255,255,0.18);--accent:#e8b65a;--accent-bright:#ffd79a;--accent-soft:rgba(232,182,90,0.12);--accent-line:rgba(232,182,90,0.30);--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Space Grotesk',system-ui,sans-serif;">
+
+  <canvas id="voyage" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;"></canvas>
+  <div id="speed" style="position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%, transparent 30%, rgba(232,182,90,0.04) 60%, rgba(0,0,0,0.5) 100%);transition:opacity .25s linear;"></div>
+  <div style="position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%, rgba(232,182,90,0.05), transparent 55%);"></div>
+
+  <div id="progress" style="position:fixed;top:0;left:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--accent),var(--accent-bright));z-index:60;"></div>
+
+  <nav style="position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(20px,5vw,52px);backdrop-filter:blur(8px);background:linear-gradient(180deg,rgba(8,9,13,0.7),transparent);">
+    <a href="#ignition" style="display:flex;align-items:center;gap:11px;text-decoration:none;">
+      <span style="width:30px;height:30px;border-radius:8px;border:1px solid var(--accent-line);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:600;color:var(--accent);font-size:15px;box-shadow:0 0 18px rgba(232,182,90,0.25) inset;">S</span>
+      <span style="font-family:var(--mono);font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-dim);">Syahroni</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:26px;">
+      <div style="display:none;align-items:center;gap:24px;" data-navlinks>
+        <a href="#instruments" style="font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-faint);text-decoration:none;" style-hover="color:var(--accent)">Craft</a>
+        <a href="#charted-lights" style="font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-faint);text-decoration:none;" style-hover="color:var(--accent)">Work</a>
+        <a href="#frontier" style="font-family:var(--mono);font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-faint);text-decoration:none;" style-hover="color:var(--accent)">Vision</a>
+      </div>
+      <a href="#constellation" style="display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#1a1206;background:var(--accent);padding:9px 16px;border-radius:7px;text-decoration:none;font-weight:500;" style-hover="background:var(--accent-bright)">Contact</a>
+    </div>
+  </nav>
+
+  <ul data-rail style="position:fixed;top:50%;left:26px;transform:translateY(-50%);z-index:40;list-style:none;margin:0;padding:0;display:none;flex-direction:column;gap:15px;">
+    <li><a href="#ignition" data-railitem="ignition" style="display:flex;align-items:center;gap:11px;text-decoration:none;opacity:.5;"><span data-raildot style="width:8px;height:8px;border-radius:50%;border:1px solid var(--line-strong);transition:all .25s;"></span><span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);"><span style="color:var(--accent);">I</span> Ignition</span></a></li>
+    <li><a href="#escape-velocity" data-railitem="escape-velocity" style="display:flex;align-items:center;gap:11px;text-decoration:none;opacity:.5;"><span data-raildot style="width:8px;height:8px;border-radius:50%;border:1px solid var(--line-strong);transition:all .25s;"></span><span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);"><span style="color:var(--accent);">II</span> Escape Velocity</span></a></li>
+    <li><a href="#instruments" data-railitem="instruments" style="display:flex;align-items:center;gap:11px;text-decoration:none;opacity:.5;"><span data-raildot style="width:8px;height:8px;border-radius:50%;border:1px solid var(--line-strong);transition:all .25s;"></span><span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);"><span style="color:var(--accent);">III</span> Instruments</span></a></li>
+    <li><a href="#charted-lights" data-railitem="charted-lights" style="display:flex;align-items:center;gap:11px;text-decoration:none;opacity:.5;"><span data-raildot style="width:8px;height:8px;border-radius:50%;border:1px solid var(--line-strong);transition:all .25s;"></span><span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);"><span style="color:var(--accent);">IV</span> Charted Lights</span></a></li>
+    <li><a href="#frontier" data-railitem="frontier" style="display:flex;align-items:center;gap:11px;text-decoration:none;opacity:.5;"><span data-raildot style="width:8px;height:8px;border-radius:50%;border:1px solid var(--line-strong);transition:all .25s;"></span><span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);"><span style="color:var(--accent);">V</span> The Frontier</span></a></li>
+    <li><a href="#constellation" data-railitem="constellation" style="display:flex;align-items:center;gap:11px;text-decoration:none;opacity:.5;"><span data-raildot style="width:8px;height:8px;border-radius:50%;border:1px solid var(--line-strong);transition:all .25s;"></span><span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);"><span style="color:var(--accent);">VI</span> Constellation</span></a></li>
+  </ul>
+
+  <main style="position:relative;z-index:2;">
+
+    <!-- I — IGNITION -->
+    <section id="ignition" data-screen-label="I Ignition" style="position:relative;min-height:100vh;display:flex;align-items:center;padding:120px clamp(20px,5vw,64px) 80px;">
+      <div style="width:100%;max-width:1080px;margin:0 auto;">
+        <div data-reveal style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <p style="display:flex;align-items:center;gap:14px;margin:0;">
+            <span style="font-family:var(--mono);font-size:13px;letter-spacing:0.1em;color:var(--accent);">I</span>
+            <span style="width:46px;height:1px;background:var(--accent-line);"></span>
+            <span style="font-family:var(--mono);font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:var(--text-faint);">Ignition</span>
+          </p>
+          <span style="display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-dim);">
+            <span style="width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:od-blink 2.4s ease-in-out infinite;"></span> Available for work
+          </span>
+        </div>
+        <h1 data-reveal style="font-family:var(--disp);font-weight:600;font-size:clamp(3rem,9vw,6.2rem);line-height:0.97;letter-spacing:-0.03em;margin:30px 0 18px;max-width:15ch;text-wrap:balance;">M. Abdullah Syahroni</h1>
+        <p data-reveal style="font-family:var(--mono);font-size:0.95rem;letter-spacing:0.06em;color:var(--accent);margin:0 0 26px;">Informatics Student · Fullstack Developer · Builder</p>
+        <p data-reveal style="font-size:clamp(1.08rem,2vw,1.32rem);color:var(--text-dim);line-height:1.62;max-width:54ch;margin:0 0 36px;text-wrap:pretty;">A single spark of curiosity, and a long way still to travel. I'm at the beginning of the journey — and already building real things that people use.</p>
+        <div data-reveal style="display:flex;flex-wrap:wrap;gap:14px;">
+          <a href="#charted-lights" style="display:inline-flex;align-items:center;gap:9px;padding:13px 26px;font-family:var(--mono);font-size:0.78rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;border-radius:8px;text-decoration:none;background:var(--accent);color:#1a1206;border:1px solid var(--accent);transition:all .2s;" style-hover="background:var(--accent-bright);transform:translateY(-2px);box-shadow:0 10px 30px rgba(232,182,90,0.22)">See the first world →</a>
+          <a href="#constellation" style="display:inline-flex;align-items:center;gap:9px;padding:13px 26px;font-family:var(--mono);font-size:0.78rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;border-radius:8px;text-decoration:none;background:transparent;color:var(--text);border:1px solid var(--line-strong);transition:all .2s;" style-hover="border-color:var(--accent-line);color:var(--accent);transform:translateY(-2px)">Get in touch</a>
+        </div>
+      </div>
+      <div style="position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--mono);font-size:0.58rem;letter-spacing:0.34em;text-transform:uppercase;color:var(--text-faint);">
+        <span>Scroll to launch</span>
+        <span style="width:1px;height:34px;background:linear-gradient(to bottom,var(--accent),transparent);animation:od-drift 1.9s ease-in-out infinite;"></span>
+      </div>
+    </section>
+
+    <!-- II — ESCAPE VELOCITY -->
+    <section id="escape-velocity" data-screen-label="II Escape Velocity" style="position:relative;padding:clamp(96px,16vh,170px) clamp(20px,5vw,64px);">
+      <div style="width:100%;max-width:1080px;margin:0 auto;">
+        <p data-reveal style="display:flex;align-items:center;gap:14px;margin:0 0 8px;"><span style="font-family:var(--mono);font-size:13px;color:var(--accent);">II</span><span style="width:46px;height:1px;background:var(--accent-line);"></span><span style="font-family:var(--mono);font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:var(--text-faint);">Escape Velocity</span></p>
+        <div style="position:relative;padding-left:clamp(20px,4vw,38px);">
+          <span style="content:'';position:absolute;left:0;top:30px;bottom:6px;width:1px;background:linear-gradient(to top,transparent,var(--accent-line) 30%,var(--accent));"></span>
+          <h2 data-reveal style="font-family:var(--disp);font-weight:600;font-size:clamp(2.05rem,5vw,3.5rem);line-height:1.04;letter-spacing:-0.02em;margin:26px 0;max-width:18ch;text-wrap:balance;">Leaving the familiar to build something.</h2>
+          <p data-reveal style="font-size:clamp(1.08rem,2vw,1.32rem);color:var(--text-dim);line-height:1.62;max-width:56ch;margin:0 0 20px;text-wrap:pretty;">I'm M. Abdullah Syahroni, an Informatics student who builds software — and I care more about shipping things people actually use than about collecting tutorials.</p>
+          <p data-reveal style="font-size:1.04rem;color:var(--text-dim);line-height:1.75;max-width:60ch;margin:0;text-wrap:pretty;">I like the whole arc of building: understanding a real need, making the technical decisions, shipping it, and keeping it running. Every project pulls me a little further from the ground — and a little closer to the kind of builder, and founder, I want to become.</p>
+        </div>
+        <p data-reveal style="margin-top:44px;font-family:var(--mono);font-size:0.78rem;letter-spacing:0.06em;color:var(--text-faint);">→ The instruments that make the voyage possible</p>
+      </div>
+    </section>
+
+    <!-- III — INSTRUMENTS -->
+    <section id="instruments" data-screen-label="III Instruments" style="position:relative;padding:clamp(96px,16vh,170px) clamp(20px,5vw,64px);">
+      <div style="width:100%;max-width:1080px;margin:0 auto;">
+        <p data-reveal style="display:flex;align-items:center;gap:14px;margin:0 0 8px;"><span style="font-family:var(--mono);font-size:13px;color:var(--accent);">III</span><span style="width:46px;height:1px;background:var(--accent-line);"></span><span style="font-family:var(--mono);font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:var(--text-faint);">Instruments</span></p>
+        <h2 data-reveal style="font-family:var(--disp);font-weight:600;font-size:clamp(2.05rem,5vw,3.5rem);line-height:1.04;letter-spacing:-0.02em;margin:22px 0;max-width:18ch;text-wrap:balance;">The instruments aboard the craft.</h2>
+        <p data-reveal style="font-size:clamp(1.08rem,2vw,1.32rem);color:var(--text-dim);line-height:1.62;max-width:56ch;margin:0 0 40px;text-wrap:pretty;">The tools I reach for — not as a checklist, but as what lets me travel: design, build, ship, and keep things running.</p>
+        <div data-tiltgrid style="display:grid;grid-template-columns:1fr;gap:22px;">
+          <div data-tilt data-reveal style="position:relative;background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:26px;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .25s;transform-style:preserve-3d;will-change:transform;">
+            <div data-glare style="position:absolute;inset:0;border-radius:14px;opacity:0;pointer-events:none;mix-blend-mode:screen;transition:opacity .2s;"></div>
+            <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);"></span>Frontend</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">React / Next.js</span>
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">TypeScript</span>
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">TailwindCSS</span>
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">Framer Motion</span>
+            </div>
+          </div>
+          <div data-tilt data-reveal style="position:relative;background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:26px;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .25s;transform-style:preserve-3d;will-change:transform;">
+            <div data-glare style="position:absolute;inset:0;border-radius:14px;opacity:0;pointer-events:none;mix-blend-mode:screen;transition:opacity .2s;"></div>
+            <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);"></span>Backend</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">Node.js / Express</span>
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">MongoDB</span>
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">PostgreSQL</span>
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">Redis</span>
+            </div>
+          </div>
+          <div data-tilt data-reveal style="position:relative;background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:26px;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .25s;transform-style:preserve-3d;will-change:transform;">
+            <div data-glare style="position:absolute;inset:0;border-radius:14px;opacity:0;pointer-events:none;mix-blend-mode:screen;transition:opacity .2s;"></div>
+            <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);"></span>Tools</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">Git / GitHub</span>
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">Docker</span>
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">Vercel / AWS</span>
+              <span style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">Linux / CLI</span>
+            </div>
+          </div>
+        </div>
+        <div data-reveal style="display:flex;flex-wrap:wrap;gap:30px;margin-top:34px;">
+          <div><div style="font-family:var(--mono);font-size:0.64rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px;">Location</div><div style="color:var(--text);">Indonesia</div></div>
+          <div><div style="font-family:var(--mono);font-size:0.64rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px;">Focus</div><div style="color:var(--text);">Fullstack Web</div></div>
+          <div><div style="font-family:var(--mono);font-size:0.64rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px;">Status</div><div style="color:var(--text);">Student · Builder</div></div>
+        </div>
+        <p data-reveal style="margin-top:40px;font-family:var(--mono);font-size:0.78rem;letter-spacing:0.06em;color:var(--text-faint);">→ The first world I've charted</p>
+      </div>
+    </section>
+
+    <!-- IV — CHARTED LIGHTS -->
+    <section id="charted-lights" data-screen-label="IV Charted Lights" style="position:relative;padding:clamp(96px,16vh,170px) clamp(20px,5vw,64px);">
+      <div style="width:100%;max-width:1080px;margin:0 auto;">
+        <div style="display:grid;grid-template-columns:1fr;gap:40px;align-items:center;" data-worldgrid>
+          <div>
+            <p data-reveal style="font-family:var(--mono);font-size:0.7rem;letter-spacing:0.24em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;">Charted World 01</p>
+            <div data-reveal style="display:flex;flex-wrap:wrap;align-items:baseline;gap:18px;margin-bottom:8px;">
+              <h2 style="font-family:var(--disp);font-weight:600;font-size:clamp(2.6rem,6.5vw,4.4rem);line-height:1;letter-spacing:-0.02em;margin:0;">Lumero</h2>
+              <a href="https://lumero.id" target="_blank" rel="noopener noreferrer" style="font-family:var(--mono);font-size:0.85rem;color:var(--text);text-decoration:none;border-bottom:1px solid var(--accent-line);transition:color .2s;" style-hover="color:var(--accent)">lumero.id ↗</a>
+            </div>
+            <div data-reveal style="display:flex;align-items:center;gap:10px;margin-bottom:26px;">
+              <span style="width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);"></span>
+              <span style="font-family:var(--mono);font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-faint);">Live · actively maintained · a real business platform</span>
+            </div>
+            <p data-reveal style="font-size:clamp(1.08rem,2vw,1.28rem);color:var(--text-dim);line-height:1.62;max-width:52ch;margin:0;text-wrap:pretty;">The first real light on the map. Lumero is a food &amp; beverage business specializing in Korean Potato Mozzarella Bread, operating across multiple locations. I build and maintain its platform — not a demo, not a practice project: real deployment, real customers, real upkeep.</p>
+          </div>
+          <div style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <canvas id="planet" style="width:100%;max-width:420px;aspect-ratio:1;display:block;cursor:grab;touch-action:none;"></canvas>
+            <p style="font-family:var(--mono);font-size:0.6rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-faint);margin:6px 0 0;display:flex;align-items:center;gap:8px;"><span style="width:5px;height:5px;border-radius:50%;background:var(--accent);"></span>Drag to orbit</p>
+          </div>
+        </div>
+
+        <div data-tiltgrid style="display:grid;gap:20px;grid-template-columns:1fr;margin-top:48px;" data-casegrid>
+          <article data-tilt data-reveal style="position:relative;background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:28px;overflow:hidden;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .25s;transform-style:preserve-3d;will-change:transform;">
+            <div data-glare style="position:absolute;inset:0;border-radius:14px;opacity:0;pointer-events:none;mix-blend-mode:screen;transition:opacity .2s;"></div>
+            <span style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent 70%);opacity:0.5;"></span>
+            <h3 style="font-family:var(--mono);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;">Context</h3>
+            <p style="color:var(--text-dim);line-height:1.7;font-size:0.98rem;margin:0;">A growing, multi-location F&amp;B brand needs more than a menu page. Lumero's platform spans a customer-facing website and an F&amp;B ERP that supports daily operations.</p>
+          </article>
+          <article data-tilt data-reveal style="position:relative;background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:28px;overflow:hidden;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .25s;transform-style:preserve-3d;will-change:transform;">
+            <div data-glare style="position:absolute;inset:0;border-radius:14px;opacity:0;pointer-events:none;mix-blend-mode:screen;transition:opacity .2s;"></div>
+            <span style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent 70%);opacity:0.5;"></span>
+            <h3 style="font-family:var(--mono);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;">The problem</h3>
+            <p style="color:var(--text-dim);line-height:1.7;font-size:0.98rem;margin:0;">The website carries real business goals — brand presence, customer information, membership acquisition, store discovery, and marketing — while operations across locations need reliable systems behind the scenes.</p>
+          </article>
+          <article data-tilt data-reveal style="position:relative;background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:28px;overflow:hidden;transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .25s;transform-style:preserve-3d;will-change:transform;">
+            <div data-glare style="position:absolute;inset:0;border-radius:14px;opacity:0;pointer-events:none;mix-blend-mode:screen;transition:opacity .2s;"></div>
+            <span style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent 70%);opacity:0.5;"></span>
+            <h3 style="font-family:var(--mono);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);margin:0 0 12px;">My role</h3>
+            <p style="color:var(--text-dim);line-height:1.7;font-size:0.98rem;margin:0 0 14px;">I'm the developer responsible for the website — I built it and I maintain it — and I help develop and adapt the open-source-based F&amp;B ERP that supports operations.</p>
+            <ul style="list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;">
+              <li style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">Website development</li>
+              <li style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">Maintenance</li>
+              <li style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">Feature work</li>
+              <li style="display:inline-block;padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:0.7rem;color:var(--text-dim);background:var(--bg);border:1px solid var(--line);">ERP customization</li>
+            </ul>
+          </article>
+        </div>
+        <div data-reveal style="margin-top:36px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+          <a href="https://lumero.id" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:9px;padding:13px 26px;font-family:var(--mono);font-size:0.78rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;border-radius:8px;text-decoration:none;background:var(--accent);color:#1a1206;border:1px solid var(--accent);transition:all .2s;" style-hover="background:var(--accent-bright);transform:translateY(-2px);box-shadow:0 10px 30px rgba(232,182,90,0.22)">Visit Lumero ↗</a>
+          <p style="margin:0;font-family:var(--mono);font-size:0.78rem;letter-spacing:0.06em;color:var(--text-faint);">→ Beyond the charted light, the frontier</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- V — THE FRONTIER -->
+    <section id="frontier" data-screen-label="V The Frontier" style="position:relative;padding:clamp(96px,16vh,170px) clamp(20px,5vw,64px);">
+      <div style="width:100%;max-width:1080px;margin:0 auto;">
+        <p data-reveal style="display:flex;align-items:center;gap:14px;margin:0 0 8px;"><span style="font-family:var(--mono);font-size:13px;color:var(--accent);">V</span><span style="width:46px;height:1px;background:var(--accent-line);"></span><span style="font-family:var(--mono);font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:var(--text-faint);">The Frontier</span></p>
+        <h2 data-reveal style="font-family:var(--disp);font-weight:600;font-size:clamp(2.05rem,5vw,3.5rem);line-height:1.04;letter-spacing:-0.02em;margin:24px 0;max-width:20ch;text-wrap:balance;">One light charted. A whole frontier still dark.</h2>
+        <p data-reveal style="font-size:1.12rem;color:var(--text-dim);line-height:1.75;max-width:60ch;margin:0 0 28px;text-wrap:pretty;">The dark isn't empty — it's everything I haven't built yet. I want to keep charting it: more ownership, deeper engineering, and eventually starting things of my own. I'm early, and that's the point — the most interesting work is still ahead.</p>
+        <ul data-reveal style="list-style:none;display:flex;flex-wrap:wrap;gap:14px 32px;margin:0;padding:20px 24px;border:1px solid var(--line);border-radius:14px;background:rgba(14,16,22,0.5);font-family:var(--mono);font-size:0.78rem;color:var(--text-dim);">
+          <li style="display:flex;align-items:center;gap:11px;"><span style="width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);"></span><b style="color:var(--text);font-weight:500;">Light</b> — what I've built</li>
+          <li style="display:flex;align-items:center;gap:11px;"><span style="width:13px;height:13px;border-radius:50%;background:transparent;border:1px solid var(--line-strong);"></span><b style="color:var(--text);font-weight:500;">Dark</b> — what's still ahead</li>
+          <li style="display:flex;align-items:center;gap:11px;"><span style="width:13px;height:13px;border-radius:50%;background:var(--accent-soft);border:1px solid var(--accent-line);"></span><b style="color:var(--text);font-weight:500;">The frontier</b> — possibility</li>
+        </ul>
+        <p data-reveal style="margin-top:40px;font-family:var(--mono);font-size:0.78rem;letter-spacing:0.06em;color:var(--text-faint);">→ The signals I'm reachable on</p>
+      </div>
+    </section>
+
+    <!-- VI — THE CONSTELLATION -->
+    <section id="constellation" data-screen-label="VI The Constellation" style="position:relative;padding:clamp(96px,16vh,180px) clamp(20px,5vw,64px) 80px;">
+      <div style="width:100%;max-width:1080px;margin:0 auto;">
+        <p data-reveal style="display:flex;align-items:center;gap:14px;margin:0 0 8px;"><span style="font-family:var(--mono);font-size:13px;color:var(--accent);">VI</span><span style="width:46px;height:1px;background:var(--accent-line);"></span><span style="font-family:var(--mono);font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:var(--text-faint);">The Constellation</span></p>
+        <h2 data-reveal style="font-family:var(--disp);font-weight:600;font-size:clamp(2.05rem,5vw,3.5rem);line-height:1.04;letter-spacing:-0.02em;margin:22px 0;max-width:16ch;text-wrap:balance;">Let's build something.</h2>
+        <p data-reveal style="font-size:clamp(1.08rem,2vw,1.32rem);color:var(--text-dim);line-height:1.62;max-width:54ch;margin:0 0 30px;text-wrap:pretty;">Open to opportunities, collaborations, and interesting problems. The fastest way to reach me is email — or follow a signal in the constellation below.</p>
+        <a data-reveal href="mailto:m.abdullahsyahroni@gmail.com" style="display:inline-flex;align-items:center;gap:9px;padding:13px 26px;font-family:var(--mono);font-size:0.78rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;border-radius:8px;text-decoration:none;background:var(--accent);color:#1a1206;border:1px solid var(--accent);margin-bottom:36px;transition:all .2s;" style-hover="background:var(--accent-bright);transform:translateY(-2px);box-shadow:0 10px 30px rgba(232,182,90,0.22)">m.abdullahsyahroni@gmail.com</a>
+
+        <div data-cnstwrap style="position:relative;width:100%;height:300px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(10,11,15,0.4);">
+          <canvas id="cnst" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
+          <a data-node="GitHub" href="https://github.com/syahron951" target="_blank" rel="noopener noreferrer" data-x="0.2" data-y="0.32" style="position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:var(--bg-elev);z-index:2;transition:border-color .2s,box-shadow .2s;"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);"></span><span style="font-family:var(--mono);font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-dim);">GitHub ↗</span></a>
+          <a data-node="LinkedIn" href="https://www.linkedin.com/in/syahronii/" target="_blank" rel="noopener noreferrer" data-x="0.55" data-y="0.66" style="position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:var(--bg-elev);z-index:2;transition:border-color .2s,box-shadow .2s;"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);"></span><span style="font-family:var(--mono);font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-dim);">LinkedIn ↗</span></a>
+          <a data-node="Instagram" href="https://www.instagram.com/m.a_syahroni/" target="_blank" rel="noopener noreferrer" data-x="0.82" data-y="0.3" style="position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:var(--bg-elev);z-index:2;transition:border-color .2s,box-shadow .2s;"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);"></span><span style="font-family:var(--mono);font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-dim);">Instagram ↗</span></a>
+        </div>
+
+        <div data-reveal style="display:flex;align-items:center;gap:14px;margin-top:60px;padding-top:30px;border-top:1px solid var(--line);">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent),0 0 24px rgba(232,182,90,0.4);flex-shrink:0;"></span>
+          <p style="font-family:var(--disp);font-size:clamp(1.1rem,2.4vw,1.5rem);color:var(--text);letter-spacing:-0.01em;margin:0;">The journey is just beginning.</p>
+        </div>
+        <p style="margin-top:40px;font-family:var(--mono);font-size:0.7rem;letter-spacing:0.06em;color:var(--text-faint);">© 2026 M. Abdullah Syahroni · Built in the open</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#5ad1e8&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#e8b65a&quot;,&quot;#5ad1e8&quot;,&quot;#b58af0&quot;,&quot;#7ce38b&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;motionIntensity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:7,&quot;min&quot;:1,&quot;max&quot;:10,&quot;step&quot;:1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;,&quot;unit&quot;:&quot;&quot;},&quot;warp&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    return { setRoot: (el) => { if (el) this.root = el; } };
+  }
+
+  componentDidMount() {
+    const root = this.root;
+    if (!root) return;
+    this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.accent = this.props.accent || '#e8b65a';
+    this.intensity = this.props.motionIntensity != null ? this.props.motionIntensity : 7;
+    this.intK = this.intensity / 7;
+    this.warp = this.props.warp !== false;
+    this.mx = 0; this.my = 0;
+    this.progress = 0; this.dispProgress = 0;
+    this.running = true;
+
+    this.applyTheme();
+    this.setupResponsive();
+    this.setupScroll();
+    this.setupPointer();
+    this.setupTilt();
+    this.setupReveal();
+    this.initConstellation();
+
+    this.animate = this.animate.bind(this);
+    this.waitThree(() => {
+      try { this.initVoyage(); } catch (e) { console.warn('voyage', e); }
+      try { this.initPlanet(); } catch (e) { console.warn('planet', e); }
+      this.threeReady = true;
+    });
+
+    if (!this.reduce) requestAnimationFrame(this.animate);
+    else { this.staticTick(); }
+
+    this._onVis = () => {
+      if (document.hidden) { this.running = false; }
+      else if (!this.reduce) { this.running = true; requestAnimationFrame(this.animate); }
+    };
+    document.addEventListener('visibilitychange', this._onVis);
+    this._onResize = () => { this.onResize(); };
+    window.addEventListener('resize', this._onResize);
+  }
+
+  componentWillUnmount() {
+    this.running = false;
+    document.removeEventListener('visibilitychange', this._onVis);
+    window.removeEventListener('resize', this._onResize);
+    window.removeEventListener('scroll', this._onScroll);
+    window.removeEventListener('pointermove', this._onMove);
+  }
+
+  // ---- helpers ----
+  hexToRgb(hex) {
+    const h = hex.replace('#', '');
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+  }
+  lighten(hex, amt) {
+    const c = this.hexToRgb(hex);
+    const f = (v) => Math.round(v + (255 - v) * amt);
+    return `rgb(${f(c.r)},${f(c.g)},${f(c.b)})`;
+  }
+  rgba(hex, a) { const c = this.hexToRgb(hex); return `rgba(${c.r},${c.g},${c.b},${a})`; }
+
+  applyTheme() {
+    if (this.accent === '#e8b65a') return;
+    const r = this.root;
+    r.style.setProperty('--accent', this.accent);
+    r.style.setProperty('--accent-bright', this.lighten(this.accent, 0.4));
+    r.style.setProperty('--accent-soft', this.rgba(this.accent, 0.12));
+    r.style.setProperty('--accent-line', this.rgba(this.accent, 0.30));
+  }
+
+  setupResponsive() {
+    const apply = () => {
+      const w = window.innerWidth;
+      const links = this.root.querySelector('[data-navlinks]');
+      if (links) links.style.display = w >= 760 ? 'flex' : 'none';
+      const rail = this.root.querySelector('[data-rail]');
+      if (rail) rail.style.display = w >= 1180 ? 'flex' : 'none';
+      this.root.querySelectorAll('[data-tiltgrid]').forEach((g) => {
+        const isCase = g.hasAttribute('data-casegrid');
+        g.style.gridTemplateColumns = w >= (isCase ? 880 : 760) ? 'repeat(3,1fr)' : '1fr';
+      });
+      const world = this.root.querySelector('[data-worldgrid]');
+      if (world) world.style.gridTemplateColumns = w >= 880 ? '1.1fr 0.9fr' : '1fr';
+    };
+    apply();
+    this._applyResponsive = apply;
+  }
+
+  setupScroll() {
+    const bar = this.root.querySelector('#progress');
+    const items = [...this.root.querySelectorAll('[data-railitem]')];
+    const sections = items.map((a) => this.root.querySelector('#' + a.getAttribute('data-railitem')));
+    this._onScroll = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      this.progress = p;
+      if (bar) bar.style.transform = 'scaleX(' + p + ')';
+      // active rail
+      const mid = window.scrollY + window.innerHeight * 0.4;
+      let act = 0;
+      sections.forEach((s, i) => { if (s && s.offsetTop <= mid) act = i; });
+      items.forEach((a, i) => {
+        const on = i === act;
+        a.style.opacity = on ? '1' : '0.5';
+        const dot = a.querySelector('[data-raildot]');
+        if (dot) {
+          dot.style.background = on ? 'var(--accent)' : 'transparent';
+          dot.style.borderColor = on ? 'var(--accent)' : 'var(--line-strong)';
+          dot.style.boxShadow = on ? '0 0 8px var(--accent)' : 'none';
+        }
+      });
+      if (this.reduce) this.staticTick();
+    };
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+    this._onScroll();
+  }
+
+  setupPointer() {
+    this._onMove = (e) => {
+      this.mx = (e.clientX / window.innerWidth) * 2 - 1;
+      this.my = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    window.addEventListener('pointermove', this._onMove, { passive: true });
+  }
+
+  setupTilt() {
+    this.root.querySelectorAll('[data-tilt]').forEach((card) => {
+      const glare = card.querySelector('[data-glare]');
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rx = (0.5 - py) * 9;
+        const ry = (px - 0.5) * 11;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+        card.style.borderColor = 'var(--accent-line)';
+        if (glare) {
+          glare.style.opacity = '0.85';
+          glare.style.background = `radial-gradient(circle at ${px * 100}% ${py * 100}%, ${this.rgba(this.accent, 0.20)}, transparent 55%)`;
+        }
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+        card.style.borderColor = 'var(--line)';
+        if (glare) glare.style.opacity = '0';
+      });
+    });
+  }
+
+  setupReveal() {
+    const els = [...this.root.querySelectorAll('[data-reveal]')];
+    if (this.reduce || !('IntersectionObserver' in window)) return;
+    els.forEach((el) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1)';
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          const el = en.target;
+          const sib = [...el.parentElement.children].indexOf(el);
+          el.style.transitionDelay = Math.min(sib * 0.05, 0.25) + 's';
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    els.forEach((el) => io.observe(el));
+  }
+
+  waitThree(cb) {
+    let n = 0;
+    const tick = () => {
+      if (window.THREE) { cb(); return; }
+      if (n++ > 120) return;
+      setTimeout(tick, 50);
+    };
+    tick();
+  }
+
+  // ---- WebGL star voyage ----
+  initVoyage() {
+    const THREE = window.THREE;
+    const canvas = this.root.querySelector('#voyage');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.setClearColor(0x08090d, 1);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x08090d, 0.0013);
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 2500);
+    camera.position.set(0, 0, 0);
+
+    const DEPTH = 1700;
+    this.travel = DEPTH - 360;
+    const N = Math.round(3200 + 2600 * this.intK);
+    const ac = new THREE.Color(this.accent);
+    const cols = [new THREE.Color(0xffffff), new THREE.Color(0xfbe9c8), new THREE.Color(0xdfe7ff), ac];
+    const pos = new Float32Array(N * 3);
+    const col = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const rad = 60 + Math.pow(Math.random(), 0.6) * 460;
+      pos[i * 3] = Math.cos(a) * rad;
+      pos[i * 3 + 1] = Math.sin(a) * rad;
+      pos[i * 3 + 2] = -Math.random() * DEPTH;
+      const c = cols[Math.floor(Math.random() * (Math.random() < 0.18 ? 4 : 3))];
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const mat = new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.92, depthWrite: false, blending: THREE.AdditiveBlending });
+    const stars = new THREE.Points(geo, mat);
+    scene.add(stars);
+
+    // waypoint glows = the worlds you fly toward
+    const glowTex = this.makeGlow();
+    const wm = new THREE.SpriteMaterial({ map: glowTex, color: ac, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.7 });
+    this.waypoints = [];
+    for (let i = 0; i < 5; i++) {
+      const s = new THREE.Sprite(wm.clone());
+      const ang = Math.random() * Math.PI * 2;
+      s.position.set(Math.cos(ang) * 120, Math.sin(ang) * 80, -300 - i * 300);
+      const sc = 80 + Math.random() * 50;
+      s.scale.set(sc, sc, 1);
+      scene.add(s);
+      this.waypoints.push(s);
+    }
+
+    this.vRenderer = renderer; this.vScene = scene; this.vCam = camera; this.vStars = stars;
+    if (this.reduce) this.renderVoyage(0);
+  }
+
+  makeGlow() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,0.9)');
+    g.addColorStop(0.25, 'rgba(255,235,200,0.5)');
+    g.addColorStop(1, 'rgba(255,235,200,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    const t = new window.THREE.CanvasTexture(c);
+    return t;
+  }
+
+  renderVoyage(t) {
+    if (!this.vRenderer) return;
+    const cam = this.vCam;
+    cam.position.z = -this.dispProgress * this.travel;
+    const tx = this.mx * 38, ty = -this.my * 26;
+    cam.position.x += (tx - cam.position.x) * 0.05;
+    cam.position.y += (ty - cam.position.y) * 0.05;
+    cam.lookAt(this.mx * 26, -this.my * 18, cam.position.z - 240);
+    if (!this.reduce) {
+      const vel = this.vel || 0;
+      const targetFov = 72 + (this.warp ? Math.min(vel * 2600 * this.intK, 24) : 0);
+      cam.fov += (targetFov - cam.fov) * 0.08;
+      cam.updateProjectionMatrix();
+      this.vStars.rotation.z = t * 0.008;
+      if (this.waypoints) this.waypoints.forEach((s, i) => {
+        s.material.opacity = 0.45 + 0.3 * Math.sin(t * 0.8 + i);
+      });
+    }
+    this.vRenderer.render(this.vScene, this.vCam);
+  }
+
+  // ---- 3D Lumero planet ----
+  initPlanet() {
+    const THREE = window.THREE;
+    const canvas = this.root.querySelector('#planet');
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const size = () => { const w = canvas.clientWidth || 360; renderer.setSize(w, w, false); };
+    size();
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    cam.position.set(0, 0, 4.2);
+    const ac = new THREE.Color(this.accent);
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const surfMat = new THREE.ShaderMaterial({
+      uniforms: { uGold: { value: ac }, uTime: { value: 0 } },
+      vertexShader: `varying vec3 vN; varying vec3 vP;
+        void main(){ vN = normalize(normalMatrix*normal); vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+      fragmentShader: `varying vec3 vN; varying vec3 vP; uniform vec3 uGold; uniform float uTime;
+        void main(){
+          vec3 light = normalize(vec3(0.7,0.45,0.65));
+          float d = clamp(dot(normalize(vN), light), 0.0, 1.0);
+          float bands = sin(vP.y*9.0 + sin(vP.x*3.0 + uTime*0.2)*0.6);
+          vec3 deep = uGold*0.20;
+          vec3 dark = vec3(0.05,0.045,0.06);
+          vec3 base = mix(deep, uGold, smoothstep(-0.5,0.85,bands));
+          vec3 col = mix(dark, base, 0.30 + 0.70*d);
+          col += uGold*pow(1.0-d,3.0)*0.12;
+          gl_FragColor = vec4(col,1.0);
+        }`
+    });
+    const planet = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), surfMat);
+    group.add(planet);
+
+    const atmMat = new THREE.ShaderMaterial({
+      uniforms: { uGold: { value: ac } },
+      transparent: true, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
+      vertexShader: `varying vec3 vN; varying vec3 vV;
+        void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = mv.xyz; gl_Position = projectionMatrix*mv; }`,
+      fragmentShader: `varying vec3 vN; varying vec3 vV; uniform vec3 uGold;
+        void main(){ vec3 V = normalize(-vV); float f = pow(1.0 - max(dot(normalize(vN),V),0.0), 3.0); gl_FragColor = vec4(uGold*f, f); }`
+    });
+    const atm = new THREE.Mesh(new THREE.SphereGeometry(1.28, 48, 48), atmMat);
+    group.add(atm);
+
+    // orbiting ring of particles
+    const RN = 600;
+    const rp = new Float32Array(RN * 3);
+    for (let i = 0; i < RN; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 1.55 + Math.random() * 0.5;
+      rp[i * 3] = Math.cos(a) * r;
+      rp[i * 3 + 1] = (Math.random() - 0.5) * 0.06;
+      rp[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const rgeo = new THREE.BufferGeometry();
+    rgeo.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+    const rmat = new THREE.PointsMaterial({ size: 0.035, color: ac, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
+    const ring = new THREE.Points(rgeo, rmat);
+    ring.rotation.x = Math.PI * 0.46;
+    group.add(ring);
+
+    group.rotation.set(0.35, 0.4, 0.1);
+
+    // drag to orbit
+    this.pDrag = false; this.pVx = 0.004; this.pVy = 0;
+    let lx = 0, ly = 0;
+    canvas.addEventListener('pointerdown', (e) => { this.pDrag = true; lx = e.clientX; ly = e.clientY; canvas.style.cursor = 'grabbing'; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!this.pDrag) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+      group.rotation.y += dx * 0.008;
+      group.rotation.x += dy * 0.008;
+      this.pVx = dx * 0.008; this.pVy = dy * 0.008;
+    });
+    const end = () => { this.pDrag = false; canvas.style.cursor = 'grab'; };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('pointerleave', () => { if (this.pDrag) end(); });
+
+    this.pRenderer = renderer; this.pScene = scene; this.pCam = cam; this.pGroup = group; this.pRing = ring; this.pSurf = surfMat; this.pSize = size;
+    if (this.reduce) this.renderPlanet(0);
+  }
+
+  renderPlanet(t) {
+    if (!this.pRenderer) return;
+    const g = this.pGroup;
+    if (!this.reduce) {
+      if (!this.pDrag) {
+        g.rotation.y += this.pVx;
+        g.rotation.x += this.pVy;
+        this.pVx += (0.004 - this.pVx) * 0.02;
+        this.pVy += (0 - this.pVy) * 0.04;
+      }
+      this.pRing.rotation.z += 0.002;
+      this.pSurf.uniforms.uTime.value = t;
+    }
+    this.pRenderer.render(this.pScene, this.pCam);
+  }
+
+  // ---- interactive constellation ----
+  initConstellation() {
+    const wrap = this.root.querySelector('[data-cnstwrap]');
+    const canvas = this.root.querySelector('#cnst');
+    if (!wrap || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    const nodes = [...wrap.querySelectorAll('[data-node]')];
+    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let mouse = { x: -999, y: -999, on: false };
+    // ambient stars
+    let amb = [];
+    const resize = () => {
+      const r = wrap.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      nodes.forEach((n) => {
+        n.style.left = (parseFloat(n.dataset.x) * W) + 'px';
+        n.style.top = (parseFloat(n.dataset.y) * H) + 'px';
+      });
+      amb = Array.from({ length: 36 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + 0.3, o: Math.random() * 0.5 + 0.15, ph: Math.random() * 6.28 }));
+    };
+    wrap.addEventListener('pointermove', (e) => { const r = wrap.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = true; });
+    wrap.addEventListener('pointerleave', () => { mouse.on = false; mouse.x = -999; mouse.y = -999; });
+    nodes.forEach((n) => {
+      n.addEventListener('pointerenter', () => { n.style.borderColor = 'var(--accent-line)'; n.style.boxShadow = '0 8px 24px ' + this.rgba(this.accent, 0.18); n.dataset.hot = '1'; });
+      n.addEventListener('pointerleave', () => { n.style.borderColor = 'var(--line)'; n.style.boxShadow = 'none'; n.dataset.hot = ''; });
+    });
+    const npos = () => nodes.map((n) => ({ x: parseFloat(n.dataset.x) * W, y: parseFloat(n.dataset.y) * H, hot: n.dataset.hot === '1' }));
+    this.cnstResize = resize;
+    this.renderCnst = (t) => {
+      ctx.clearRect(0, 0, W, H);
+      const ac = this.accent;
+      // ambient
+      amb.forEach((s) => {
+        const tw = this.reduce ? 1 : (Math.sin(t * 1.5 + s.ph) * 0.4 + 0.7);
+        ctx.globalAlpha = s.o * tw; ctx.fillStyle = this.rgba(ac, 1);
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      const P = npos();
+      // links between nodes
+      for (let i = 0; i < P.length; i++) {
+        for (let j = i + 1; j < P.length; j++) {
+          const hot = P[i].hot || P[j].hot;
+          ctx.strokeStyle = this.rgba(ac, hot ? 0.5 : 0.16);
+          ctx.lineWidth = hot ? 1.4 : 0.8;
+          ctx.beginPath(); ctx.moveTo(P[i].x, P[i].y); ctx.lineTo(P[j].x, P[j].y); ctx.stroke();
+        }
+      }
+      // cursor links
+      if (mouse.on) {
+        P.forEach((p) => {
+          const d = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+          if (d < 220) {
+            ctx.strokeStyle = this.rgba(ac, (1 - d / 220) * 0.6);
+            ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+          }
+        });
+        ctx.fillStyle = this.rgba(ac, 0.9);
+        ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 2.5, 0, 6.283); ctx.fill();
+      }
+      // node glows
+      P.forEach((p) => {
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.hot ? 26 : 16);
+        g.addColorStop(0, this.rgba(ac, p.hot ? 0.5 : 0.3)); g.addColorStop(1, this.rgba(ac, 0));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.hot ? 26 : 16, 0, 6.283); ctx.fill();
+      });
+    };
+    resize();
+    if (this.reduce) this.renderCnst(0);
+  }
+
+  onResize() {
+    if (this._applyResponsive) this._applyResponsive();
+    if (this.vRenderer) {
+      this.vRenderer.setSize(window.innerWidth, window.innerHeight, false);
+      this.vCam.aspect = window.innerWidth / window.innerHeight; this.vCam.updateProjectionMatrix();
+    }
+    if (this.pSize) { this.pSize(); }
+    if (this.cnstResize) this.cnstResize();
+    if (this.reduce) this.staticTick();
+  }
+
+  staticTick() {
+    this.dispProgress = this.progress;
+    this.renderVoyage(0);
+    this.renderPlanet(0);
+    if (this.renderCnst) this.renderCnst(0);
+  }
+
+  animate() {
+    if (!this.running) return;
+    const t = performance.now() * 0.001;
+    const prev = this.dispProgress;
+    this.dispProgress += (this.progress - this.dispProgress) * 0.06;
+    this.vel = Math.abs(this.dispProgress - prev);
+    this.renderVoyage(t);
+    this.renderPlanet(t);
+    if (this.renderCnst) this.renderCnst(t);
+    const speed = this.root.querySelector('#speed');
+    if (speed) speed.style.opacity = String(Math.min((this.warp ? this.vel * 70 * this.intK : 0), 0.8));
+    requestAnimationFrame(this.animate);
+  }
+}
+</script>
+</body>
+</html>
