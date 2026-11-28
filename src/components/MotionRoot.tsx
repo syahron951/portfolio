@@ -1,79 +1,42 @@
 "use client";
 
-// Lapisan gerak global.
-// - Scroll native di semua perangkat (Lenis dihapus: scrub GSAP sudah halus, dan dua
-//   sistem scroll yang bersaing ikut menambah beban).
-// - GSAP + ScrollTrigger + SplitText dimuat dinamis HANYA di desktop
-//   (mouse + layar lebar). Di HP/sentuh GSAP tidak diunduh sama sekali.
-// Komponen memakai useGsap() untuk koreografi scroll; null = jangan animasikan.
+// GSAP + ScrollTrigger dimuat dinamis setelah first paint (idle), di semua perangkat,
+// kecuali prefers-reduced-motion. Satu timeline scrub menggerakkan tunggul 3D & label.
+// useGsap() → null bila belum dimuat / reduced-motion (komponen harus tetap terbaca tanpa gerak).
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { LazyMotion } from "motion/react";
 import type { gsap as Gsap } from "gsap";
 import type { ScrollTrigger as ScrollTriggerT } from "gsap/ScrollTrigger";
-import type { SplitText as SplitTextT } from "gsap/SplitText";
-import { useIsDesktop, useReducedMotion } from "@/lib/motion-prefs";
+import { useReducedMotion } from "@/lib/motion-prefs";
 
-export type GsapKit = {
-  gsap: typeof Gsap;
-  ScrollTrigger: typeof ScrollTriggerT;
-  SplitText: typeof SplitTextT;
-};
+export type GsapKit = { gsap: typeof Gsap; ScrollTrigger: typeof ScrollTriggerT };
 
 const GsapContext = createContext<GsapKit | null>(null);
-const loadMotionFeatures = () => import("@/lib/motion-features").then((r) => r.default);
 
-/** GSAP kit when scroll choreography is allowed (desktop, motion OK), else null. */
 export function useGsap() {
   return useContext(GsapContext);
 }
 
-/**
- * Run a GSAP scroll scene scoped to `ref` — only on desktop with motion allowed.
- * Everything created inside `setup` is reverted on unmount (gsap.context).
- * `setup` must not depend on changing props; it runs once per kit.
- */
-export function useScrollScene(
-  ref: React.RefObject<HTMLElement | null>,
-  setup: (kit: GsapKit, root: HTMLElement) => void,
-) {
-  const kit = useGsap();
-  useEffect(() => {
-    const root = ref.current;
-    if (!kit || !root) return;
-    const ctx = kit.gsap.context(() => setup(kit, root), root);
-    return () => ctx.revert();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kit]);
-}
-
 export default function MotionRoot({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
-  const desktop = useIsDesktop();
   const [loaded, setLoaded] = useState<GsapKit | null>(null);
 
   useEffect(() => {
-    if (reduced || !desktop || loaded) return;
+    if (reduced || loaded) return;
     let alive = true;
-    Promise.all([import("gsap"), import("gsap/ScrollTrigger"), import("gsap/SplitText")]).then(
-      ([g, st, sp]) => {
+    const load = () =>
+      Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([g, st]) => {
         if (!alive) return;
-        g.gsap.registerPlugin(st.ScrollTrigger, sp.SplitText);
-        setLoaded({ gsap: g.gsap, ScrollTrigger: st.ScrollTrigger, SplitText: sp.SplitText });
-      },
-    );
+        g.gsap.registerPlugin(st.ScrollTrigger);
+        setLoaded({ gsap: g.gsap, ScrollTrigger: st.ScrollTrigger });
+      });
+    const id = "requestIdleCallback" in window ? window.requestIdleCallback(load, { timeout: 1200 }) : (setTimeout(load, 300) as unknown as number);
     return () => {
       alive = false;
+      if ("cancelIdleCallback" in window) window.cancelIdleCallback(id);
+      else clearTimeout(id);
     };
-  }, [reduced, desktop, loaded]);
+  }, [reduced, loaded]);
 
-  const kit = loaded && desktop && !reduced ? loaded : null;
-
-  return (
-    <LazyMotion features={loadMotionFeatures} strict>
-      <GsapContext.Provider value={kit}>
-        {children}
-      </GsapContext.Provider>
-    </LazyMotion>
-  );
+  return <GsapContext.Provider value={reduced ? null : loaded}>{children}</GsapContext.Provider>;
 }

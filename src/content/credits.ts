@@ -1,146 +1,34 @@
-// Atribusi semua aset & pustaka pihak ketiga yang tampil di situs. Ditampilkan di /credits.
-// Tambahkan entri setiap kali aset baru dipakai. `used: false` = belum diunduh (tidak tampil).
+// Atribusi aset & pustaka yang dipakai situs (ditampilkan di /credits).
 
-import { hasPublic } from "@/lib/assets";
+export type Credit = { name: string; author: string; url: string; license: string; licenseUrl?: string; usage: string };
 
-export type Credit = {
-  name: string;
-  author: string;
-  url: string;
-  license: string;
-  licenseUrl?: string;
-  usage: string;
-  /** Berkas di public/ yang menandakan aset ini terpasang (kosong = selalu tampil). */
-  file?: string;
-};
-
-const all: Credit[] = [
+export const credits: Credit[] = [
   {
-    name: "Kloppenheim 04 (HDRI)",
+    name: "Tree Stump 01",
+    author: "Rob Tuytel — Poly Haven",
+    url: "https://polyhaven.com/a/tree_stump_01",
+    license: "CC0 1.0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    usage: "Model tunggul (dipotong rata, lingkar tahun prosedural, tekstur di-bake)",
+  },
+  {
+    name: "Misty Pines (HDRI)",
     author: "Greg Zaal — Poly Haven",
-    url: "https://polyhaven.com/a/kloppenheim_04",
+    url: "https://polyhaven.com/a/misty_pines",
     license: "CC0 1.0",
     licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
-    usage: "Pencahayaan studio render pulau (render offline, tidak dimuat di halaman)",
-    file: "island/env.hdr",
+    usage: "Pencahayaan lingkungan (diperkecil & di-host sendiri)",
   },
+  { name: "three.js", author: "three.js authors", url: "https://threejs.org", license: "MIT", usage: "Render 3D" },
+  { name: "React Three Fiber & drei", author: "Poimandres", url: "https://github.com/pmndrs/react-three-fiber", license: "MIT", usage: "3D di React" },
   {
-    name: "Stylized Nature MegaKit",
-    author: "Quaternius",
-    url: "https://quaternius.com/packs/stylizednaturemegakit.html",
-    license: "CC0 1.0",
-    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
-    usage: "Pohon, semak, bunga, dan batu di pulau",
-    file: "island/island.glb",
-  },
-  {
-    name: "Close-up of dew on green leaf",
-    author: "Pexels",
-    url: "https://www.pexels.com/video/close-up-of-dew-on-green-leaf-37602586/",
-    license: "Pexels License",
-    licenseUrl: "https://www.pexels.com/license/",
-    usage: "Latar video bab Akar",
-    file: "video/dew.mp4",
-  },
-  {
-    name: "Falling Leaf",
-    author: "Ryan Roehl — LottieFiles",
-    url: "https://lottiefiles.com/free-animation/falling-leaf-qnGJWYxJIz",
-    license: "Lottie Simple License",
-    licenseUrl: "https://lottiefiles.com/page/license",
-    usage: "Ilustrasi daun bergerak",
-    file: "lottie/leaf.json",
-  },
-  {
-    name: "Butterfly flapping wings",
-    author: "Tarryn Myburgh — LottieFiles",
-    url: "https://lottiefiles.com/free-animation/butterfly-flapping-wings-t1KCJS5Zu2",
-    license: "Lottie Simple License",
-    licenseUrl: "https://lottiefiles.com/page/license",
-    usage: "Kupu-kupu di bab Sapa",
-    file: "lottie/butterfly.json",
-  },
-  {
-    name: "Birds",
-    author: "Orhan Deniz — LottieFiles",
-    url: "https://lottiefiles.com/free-animation/birds-Nfh3e0Kcku",
-    license: "Lottie Simple License",
-    licenseUrl: "https://lottiefiles.com/page/license",
-    usage: "Burung di bab Sapa",
-    file: "lottie/birds.json",
-  },
-  // TODO(syahroni): setelah memilih Lottie "terkirim" & ikon keahlian, isi pembuat & link aslinya.
-  {
-    name: "Ikon terkirim",
-    author: "LottieFiles",
-    url: "https://lottiefiles.com/free-animations/paper-plane",
-    license: "Lottie Simple License",
-    licenseUrl: "https://lottiefiles.com/page/license",
-    usage: "Animasi tombol salin email",
-    file: "lottie/sent.json",
-  },
-  {
-    name: "Ikon keahlian (4)",
-    author: "LottieFiles",
-    url: "https://lottiefiles.com/free-animations/code",
-    license: "Lottie Simple License",
-    licenseUrl: "https://lottiefiles.com/page/license",
-    usage: "Ikon bergerak bab Alat",
-    file: "lottie/skill-frontend.json",
-  },
-  {
-    name: "lottie-web",
-    author: "Airbnb",
-    url: "https://github.com/airbnb/lottie-web",
-    license: "MIT",
-    usage: "Pemutar animasi Lottie",
-  },
-  {
-    name: "React Three Fiber & drei",
-    author: "Poimandres",
-    url: "https://github.com/pmndrs/react-three-fiber",
-    license: "MIT",
-    usage: "Studio render offline lapisan pulau (tidak dimuat di halaman)",
-  },
-  {
-    name: "three.js",
-    author: "three.js authors",
-    url: "https://threejs.org",
-    license: "MIT",
-    usage: "Mesin 3D studio render offline",
-  },
-  {
-    name: "GSAP (ScrollTrigger, SplitText)",
+    name: "GSAP + ScrollTrigger",
     author: "GreenSock / Webflow",
     url: "https://gsap.com",
-    license: "GSAP Standard License (gratis, termasuk komersial)",
+    license: "GSAP Standard License",
     licenseUrl: "https://gsap.com/standard-license/",
-    usage: "Parallax scroll (desktop)",
+    usage: "Timeline gerak mengikuti scroll",
   },
-  {
-    name: "Motion",
-    author: "Motion Division",
-    url: "https://motion.dev",
-    license: "MIT",
-    usage: "Animasi antarmuka",
-  },
-  {
-    name: "Tilted Card (pola)",
-    author: "React Bits — David Haz",
-    url: "https://reactbits.dev",
-    license: "MIT + Commons Clause",
-    usage: "Inspirasi efek kartu miring (ditulis ulang)",
-  },
-  {
-    name: "Plus Jakarta Sans",
-    author: "Tokotype",
-    url: "https://fonts.google.com/specimen/Plus+Jakarta+Sans",
-    license: "SIL Open Font License 1.1",
-    usage: "Tipografi",
-  },
+  { name: "Blender", author: "Blender Foundation", url: "https://www.blender.org", license: "GPL (alat, bukan bagian situs)", usage: "Pengolahan & render aset offline" },
+  { name: "Plus Jakarta Sans", author: "Tokotype", url: "https://fonts.google.com/specimen/Plus+Jakarta+Sans", license: "SIL Open Font License 1.1", usage: "Tipografi" },
 ];
-
-/** Kredit untuk aset yang memang terpasang. */
-export function activeCredits() {
-  return all.filter((c) => !c.file || hasPublic(c.file));
-}

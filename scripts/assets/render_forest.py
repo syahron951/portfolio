@@ -79,9 +79,7 @@ if MODE == "stills":
     L = morning()
     d = mathutils.Vector((1.0, -1.15, 0.62)).normalized()
     aim(mathutils.Vector(target) + d * rad * 3.4, target, 55); shoot("stump-34", 2560, 1440)
-    # poster hero: tunggul di tengah, sedikit dari atas, ruang lega di sekeliling
-    d = mathutils.Vector((0.0, -1.0, 0.5)).normalized()
-    aim(mathutils.Vector(target) + d * rad * 4.6, target, 55); shoot("hero-poster", 2560, 1440)
+    # poster hero TIDAK dari sini: diambil dari canvas live di pose "awal" agar crossfade tanpa lompatan
     # makro lingkar tahun: dekat di atas potongan, miring
     cap = (ctr.x, ctr.y, top_z)
     aim((ctr.x + 0.04, ctr.y - 0.30, top_z + 0.30), (ctr.x, ctr.y + 0.02, top_z), 70); shoot("rings-macro", 2560, 1440)

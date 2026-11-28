@@ -1,10 +1,10 @@
-import { site } from "@/config/site";
+import { hero } from "@/content/home";
 import { ogImage, ogSize } from "@/lib/og";
 
-export const alt = `${site.name} · ${site.roles.join(" & ")}`;
+export const alt = hero.line;
 export const size = ogSize;
 export const contentType = "image/png";
 
 export default function Image() {
-  return ogImage({ title: site.name, subtitle: `${site.roles.join(" · ")} · ${site.location}` });
+  return ogImage({ title: hero.line, subtitle: hero.sub });
 }

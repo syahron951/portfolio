@@ -12,7 +12,7 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune, weld, meshopt, textureCompress, mergeDocuments, resample, unpartition } from "@gltf-transform/functions";
 import { MeshoptEncoder, MeshoptDecoder } from "meshoptimizer";
-import { readHDR, writeHDR, downsample } from "../build-assets.mjs";
+import { readHDR, writeHDR, downsample } from "./hdr.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const BUILD = path.join(ROOT, "assets-src/forest-build");

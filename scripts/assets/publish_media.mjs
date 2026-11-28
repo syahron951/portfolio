@@ -19,7 +19,7 @@ const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath
 manifest.media = manifest.media ?? {};
 
 if (mode === "stills") {
-  const STILLS = { "stump-34": "Tunggul 3/4", "rings-macro": "Close-up lingkar tahun", "stump-amber": "Tunggul, cahaya amber", "hero-poster": "Poster hero" };
+  const STILLS = { "stump-34": "Tunggul 3/4", "rings-macro": "Close-up lingkar tahun", "stump-amber": "Tunggul, cahaya amber" };
   for (const [name, label] of Object.entries(STILLS)) {
     const src = path.join(BUILD, "renders", `${name}.png`);
     const files = [];

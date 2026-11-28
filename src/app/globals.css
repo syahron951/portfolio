@@ -1,300 +1,81 @@
 @import "tailwindcss";
 
-/* Mode gelap = kelas .dark di <html> (tombol di navbar), BUKAN otomatis ikut sistem. */
-@custom-variant dark (&:where(.dark, .dark *));
-
 /* ===========================================================================
-   KABUT SAGE — design tokens (single source of truth).
-   Pagi berkabut di taman yang tenang. Terang = default; "hutan malam" hanya bila
-   pengunjung memilihnya lewat tombol tema (html.dark). Komponen memakai token SEMANTIK (bg, surface, text, …),
-   bukan hex. Kontras sudah dicek (lihat CLAUDE.md):
-     - ink-soft TIDAK boleh di atas sage-100 (4.49:1) → pakai ink.
+   v5 — minimalis, 3D sebagai bintang. Sedikit kata, besar & tegas, banyak ruang kosong.
+   Satu section gelap (Karya). Amber hanya untuk cahaya di belakang objek & detail kecil.
+   Kontras AA: ink/#F1F0EA 11.5:1 · ink-soft/#F1F0EA 4.9:1 · fog/#18211C 13.9:1 · fog-soft/#18211C 7.8:1.
    =========================================================================== */
 @theme {
-  /* Palet mentah (dari brief) */
-  --color-mist-0: #f8f8f4;
-  --color-mist-50: #f1f0ea;
-  --color-sage-100: #e3e8df;
-  --color-sage-200: #b8c9b8;
-  --color-sage-600: #4f6b5c;
+  --color-paper: #f1f0ea;
   --color-ink: #26332c;
   --color-ink-soft: #5e6b62;
-  --color-forest: #18211c;
-
-  /* Semantik (di-override untuk mode gelap di bawah) */
-  --color-bg: var(--color-mist-50);
-  --color-surface: var(--color-mist-0);
-  --color-tint: var(--color-sage-100);
-  --color-line: color-mix(in oklab, var(--color-sage-200) 70%, transparent);
-  --color-text: var(--color-ink);
-  --color-text-soft: var(--color-ink-soft);
-  --color-accent: var(--color-sage-600);
-  --color-accent-soft: var(--color-sage-200);
-  --color-on-accent: var(--color-mist-0);
-  /* Panel di depan panggung: padat tanpa backdrop-filter (blur di atas lapisan bergerak = lag). */
-  --color-panel: rgb(248 248 244 / 0.82);
-  --color-panel-solid: rgb(248 248 244 / 0.94);
+  --color-moss: #4f6b5c;
+  --color-night: #18211c;
+  --color-fog: #e8ede6;
+  --color-fog-soft: #a9b5ac;
+  --color-amber: #d9a35b;
+  --color-line: rgb(38 51 44 / 0.14);
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-
-  --radius-soft: 16px;
-  --radius-plate: 24px;
-
-  --shadow-mist: 0 1px 2px rgb(38 51 44 / 0.04), 0 12px 32px -12px rgb(79 107 92 / 0.18);
-
-  --ease-mist: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out, tanpa pantulan */
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html.dark {
-  /* "Hutan malam" — hijau sangat tua, bukan hitam. */
-  color-scheme: dark;
-  --color-bg: var(--color-forest);
-  --color-surface: #1f2a24;
-  --color-tint: #26332c;
-  --color-line: rgb(184 201 184 / 0.18);
-  --color-text: #e8ede6;
-  --color-text-soft: #a9b5ac;
-  --color-accent: var(--color-sage-200);
-  --color-accent-soft: #4f6b5c;
-  --color-on-accent: var(--color-forest);
-  --color-panel: rgb(31 42 36 / 0.86);
-  --color-panel-solid: rgb(31 42 36 / 0.95);
-  --shadow-mist: 0 1px 2px rgb(0 0 0 / 0.2), 0 16px 40px -16px rgb(0 0 0 / 0.45);
-}
-
-/* ---------- Dasar ---------- */
 html {
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--color-paper);
+  color: var(--color-ink);
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
-
 body {
   font-family: var(--font-sans);
-  font-size: 1.0625rem; /* 17px */
-  line-height: 1.7;
+  font-size: 1rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
+::selection { background: var(--color-amber); color: var(--color-night); }
 
-/* Gradasi kabut: fallback paling bawah (di bawah langit shader & pulau 3D). */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -30;
-  background: linear-gradient(180deg, var(--color-mist-0) 0%, #e9ece3 100%);
-  pointer-events: none;
-}
-/* Grain tipis (≤ 4%). */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.035;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-html.dark body::before { background: linear-gradient(180deg, #1c2620 0%, var(--color-forest) 100%); }
-html.dark body::after { opacity: 0.04; }
-
-::selection { background: var(--color-accent-soft); color: var(--color-text); }
-
-h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; line-height: 1.08; }
-p { text-wrap: pretty; }
-
-/* Scroll native (tanpa Lenis); anchor link meluncur halus. */
-html { scroll-behavior: smooth; }
-
-/* Fokus terlihat untuk semua kontrol. */
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: 6px;
+/* Judul besar: 10–16vw, tegas, tracking rapat. */
+.display {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  text-wrap: balance;
 }
 
-/* Skip link */
+:focus-visible { outline: 2px solid var(--color-moss); outline-offset: 3px; border-radius: 4px; }
+.on-night :focus-visible { outline-color: var(--color-amber); }
+
 .skip-link {
-  position: fixed;
-  left: 16px;
-  top: -80px;
-  z-index: 100;
-  padding: 12px 18px;
-  border-radius: 999px;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: 600;
-  transition: top 0.3s var(--ease-mist);
+  position: fixed; left: 16px; top: -80px; z-index: 100; padding: 10px 16px; border-radius: 999px;
+  background: var(--color-ink); color: var(--color-paper);
 }
 .skip-link:focus { top: 16px; }
 
-/* Kursor custom hanya aktif saat kelas ini terpasang (desktop, gerak diizinkan). */
-html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
+/* Petunjuk scroll: garis tipis yang mengalir ke bawah (transform saja). */
+@keyframes hint {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+.scroll-hint { animation: hint 2.4s var(--ease-soft) infinite; }
 
-/* Intro hero per kata: blur → tajam. CSS (bukan JS) supaya terlihat sejak paint
-   pertama dan tidak menunda LCP. Lihat CLAUDE.md "Pembagian animasi". */
-.word-in {
-  display: inline-block;
-  animation: word-in 1s var(--ease-mist) both;
-  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
-}
-@keyframes word-in {
-  from { opacity: 0; transform: translateY(0.18em); }
-  to { opacity: 1; transform: none; }
-}
-/* Blur hanya di desktop: animasi filter mahal untuk GPU/CPU HP. */
-@media (pointer: fine) {
-  @keyframes word-in {
-    from { opacity: 0; filter: blur(10px); transform: translateY(0.18em); }
-    to { opacity: 1; filter: blur(0); transform: none; }
-  }
-}
+/* Poster hero memudar saat 3D siap (html[data-3d]). */
+.poster { transition: opacity 1.2s var(--ease-soft); }
+html[data-3d] .poster { opacity: 0; }
 
-/* ───────────── Panggung parallax 2.5D (Stage.tsx) — hanya transform & opacity ───────────── */
-.stage { --mx: 0; --my: 0; contain: strict; }
-.stage-sky {
-  background:
-    radial-gradient(120% 70% at 72% 18%, rgb(255 253 244 / 0.9), transparent 60%),
-    linear-gradient(180deg, #f8f8f4 0%, #eef1ea 45%, #dfe6db 100%);
-}
-html.dark .stage-sky {
-  background:
-    radial-gradient(110% 70% at 70% 15%, rgb(74 93 81 / 0.45), transparent 60%),
-    linear-gradient(180deg, #1f2a24 0%, #1a241e 50%, #151d18 100%);
-}
-/* Mouse (desktop): maks. 10 px untuk lapisan paling depan. */
-.p-mouse {
-  transform: translate3d(calc(var(--mx) * var(--depth) * -0.5px), calc(var(--my) * var(--depth) * -0.3px), 0);
-  will-change: transform;
-}
-.p-scroll { will-change: transform; }
-
-/* Kabut: tile lebar 2× layar, digeser −50% → loop mulus. */
-.stage-fog {
-  position: absolute;
-  left: 0;
-  width: 200%;
-  background-repeat: repeat-x;
-  background-size: 50% 100%;
-}
-.stage-fog-far { top: 30%; height: 70%; opacity: 0.9;
-  background-image: image-set(url("/stage/light/fog-far-1280.avif") type("image/avif"), url("/stage/light/fog-far-1280.webp") type("image/webp")); }
-.stage-fog-near { top: 48%; height: 60%; opacity: 0.85;
-  background-image: image-set(url("/stage/light/fog-near-1280.avif") type("image/avif"), url("/stage/light/fog-near-1280.webp") type("image/webp")); }
-html.dark .stage-fog-far { background-image: image-set(url("/stage/dark/fog-far-1280.avif") type("image/avif"), url("/stage/dark/fog-far-1280.webp") type("image/webp")); }
-html.dark .stage-fog-near { background-image: image-set(url("/stage/dark/fog-near-1280.avif") type("image/avif"), url("/stage/dark/fog-near-1280.webp") type("image/webp")); }
-@media (min-width: 1024px) {
-  .stage-fog-far { background-image: image-set(url("/stage/light/fog-far-2560.avif") type("image/avif"), url("/stage/light/fog-far-2560.webp") type("image/webp")); }
-  .stage-fog-near { background-image: image-set(url("/stage/light/fog-near-2560.avif") type("image/avif"), url("/stage/light/fog-near-2560.webp") type("image/webp")); }
-  html.dark .stage-fog-far { background-image: image-set(url("/stage/dark/fog-far-2560.avif") type("image/avif"), url("/stage/dark/fog-far-2560.webp") type("image/webp")); }
-  html.dark .stage-fog-near { background-image: image-set(url("/stage/dark/fog-near-2560.avif") type("image/avif"), url("/stage/dark/fog-near-2560.webp") type("image/webp")); }
-}
-
-/* Pulau per bab: crossfade + zoom pelan saat bab aktif berganti. */
-.stage-island {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transform: scale(1.06);
-  transition: opacity 1.4s var(--ease-mist), transform 2.2s var(--ease-mist);
-}
-.stage-island-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 20% 50%; }
-.stage:not([data-active]) .stage-island[data-k="0"],
-.stage[data-active="0"] .stage-island[data-k="0"],
-.stage[data-active="1"] .stage-island[data-k="1"],
-.stage[data-active="2"] .stage-island[data-k="2"],
-.stage[data-active="3"] .stage-island[data-k="3"],
-.stage[data-active="4"] .stage-island[data-k="4"],
-.stage[data-active="5"] .stage-island[data-k="5"] { opacity: 1; transform: none; }
-
-/* Rumput depan: satu gambar lebar, dibagi dua sisi agar masing-masing bergoyang dari pangkalnya. */
-.stage-fg {
-  position: absolute;
-  bottom: -2%;
-  width: 50%;
-  height: 34%;
-  background-repeat: no-repeat;
-  background-size: 200% auto;
-  background-image: image-set(url("/stage/light/fg-1280.avif") type("image/avif"), url("/stage/light/fg-1280.webp") type("image/webp"));
-}
-.stage-fg-left { left: 0; background-position: 0% 100%; transform-origin: 0% 100%; }
-.stage-fg-right { right: 0; background-position: 100% 100%; transform-origin: 100% 100%; }
-html.dark .stage-fg { background-image: image-set(url("/stage/dark/fg-1280.avif") type("image/avif"), url("/stage/dark/fg-1280.webp") type("image/webp")); }
-@media (min-width: 1024px) {
-  .stage-fg { background-image: image-set(url("/stage/light/fg-2560.avif") type("image/avif"), url("/stage/light/fg-2560.webp") type("image/webp")); }
-  html.dark .stage-fg { background-image: image-set(url("/stage/dark/fg-2560.avif") type("image/avif"), url("/stage/dark/fg-2560.webp") type("image/webp")); }
-}
-@media (max-width: 767px) { .stage-fg { height: 22%; width: 70%; } .stage-island-img { object-position: 78% 50%; } }
-
-/* Gerak ambien (CSS saja, jalan terus tanpa JS). */
-@keyframes amb-drift { to { transform: translate3d(-50%, 0, 0); } }
-@keyframes amb-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
-@keyframes amb-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
-@media (prefers-reduced-motion: no-preference) {
-  .amb-drift .stage-fog { animation: amb-drift 48s linear infinite; }
-  .amb-drift-slow .stage-fog { animation: amb-drift 60s linear infinite; }
-  .amb-float { animation: amb-float 9s ease-in-out infinite; }
-  .amb-sway { animation: amb-sway 7s ease-in-out infinite; }
-  .amb-sway-r { animation: amb-sway 8.5s ease-in-out infinite reverse; }
-}
-
-/* Layar sentuh: parallax scroll via CSS scroll-timeline (½ jarak desktop), tanpa JS.
-   Nilai tetap per kedalaman (tanpa var() di keyframes) supaya jalan di compositor. */
-@keyframes p-scroll-4 { to { transform: translate3d(0, -2vh, 0); } }
-@keyframes p-scroll-7 { to { transform: translate3d(0, -3.5vh, 0); } }
-@keyframes p-scroll-12 { to { transform: translate3d(0, -6vh, 0); } }
-@keyframes p-scroll-20 { to { transform: translate3d(0, -10vh, 0); } }
-@media (pointer: coarse) {
-  /* tanpa parallax mouse & tanpa lapisan bergerak berlebih di HP */
-  .p-mouse { transform: none; will-change: auto; }
-  .stage-fog-near { display: none; }
-  .amb-sway, .amb-sway-r { animation: none !important; }
-}
-@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .p-scroll { animation: linear both; animation-timeline: scroll(root block); }
-    .p-scroll[data-depth="4"] { animation-name: p-scroll-4; }
-    .p-scroll[data-depth="7"] { animation-name: p-scroll-7; }
-    .p-scroll[data-depth="12"] { animation-name: p-scroll-12; }
-    .p-scroll[data-depth="20"] { animation-name: p-scroll-20; }
-  }
-}
-
-/* Reduced motion: semua lapisan diam; bab berganti dengan crossfade saja (tanpa zoom). */
-@media (prefers-reduced-motion: reduce) {
-  .p-mouse { transform: none; }
-  .stage-island { transform: none; transition: opacity 0.6s linear !important; }
-}
-
-/* Burung / kupu-kupu melintas pelan di bab Sapa (mati saat reduced-motion). */
-@keyframes drift-across {
-  0% { transform: translate(30%, 10px); }
-  50% { transform: translate(-60%, -18px); }
-  100% { transform: translate(30%, 10px); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .drift-across { animation: drift-across 26s ease-in-out infinite; }
-  .drift-across-slow { animation: drift-across 38s ease-in-out infinite reverse; }
-}
-
-/* Batu hero di HP: melayang pelan, CSS saja (tanpa WebGL). Mati saat reduced-motion. */
-@keyframes pebble-float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-12px) rotate(-1.5deg); }
-}
-@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .pebble-float { animation: pebble-float 7s ease-in-out infinite; }
-}
+/* Canvas: reduced-motion → pergantian pose antar-bagian berupa fade. */
+.forest-canvas { transition: opacity 0.45s linear, background-color 0.6s linear; }
+.forest-canvas[data-fading] { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
-    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
   }
+  .forest-canvas { transition-duration: 0.45s !important; }
 }
