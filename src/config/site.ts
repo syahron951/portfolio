@@ -25,7 +25,14 @@ export const site = {
   },
 } as const;
 
-/** Absolute origin. Set NEXT_PUBLIC_SITE_URL in Vercel. */
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+/**
+ * Absolute origin. Set NEXT_PUBLIC_SITE_URL in Vercel; falls back to Vercel's
+ * production domain (auto-provided at build), then localhost in dev.
+ */
+export const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
 
 export type Site = typeof site;
