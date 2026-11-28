@@ -1,16 +1,19 @@
 import Hero from "@/components/hero/Hero";
-import Chapter from "@/components/Chapter";
+import About from "@/components/sections/About";
+import Journey from "@/components/sections/Journey";
+import Work from "@/components/sections/Work";
+import Skills from "@/components/sections/Skills";
+import Contact from "@/components/sections/Contact";
 
-// TEMPORARY (Tahap 2): hero 3D + kerangka. Bab lain diisi di Tahap 3.
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <Chapter id="akar" title="Belajar dari sistem yang dipakai setiap hari.">
-        <p>Isi menyusul.</p>
-      </Chapter>
-      <section id="karya" className="h-screen" />
-      <section id="sapa" className="h-screen" />
+      <About />
+      <Journey />
+      <Work />
+      <Skills />
+      <Contact />
     </>
   );
 }

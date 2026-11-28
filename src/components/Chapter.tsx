@@ -38,7 +38,7 @@ export default function Chapter({ id, title, intro, tint, children }: Props) {
       ref={ref}
       id={id}
       aria-labelledby={`${id}-judul`}
-      className={`scroll-mt-20 ${tint ? "bg-tint/60" : ""}`}
+      className={`scroll-mt-20 ${tint ? "bg-tint/50" : ""}`}
     >
       <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-6 px-5 py-24 sm:px-8 md:py-32 lg:grid-cols-[10rem_1fr]">
         <p className="flex items-center gap-3 self-start text-sm font-medium text-accent lg:sticky lg:top-28">
