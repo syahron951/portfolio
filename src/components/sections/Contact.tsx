@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import Chapter from "@/components/Chapter";
 import Button from "@/components/Button";
 import { site } from "@/config/site";
@@ -43,7 +43,7 @@ export default function Contact() {
           className="relative inline-flex min-h-12 items-center rounded-full px-6 font-medium ring-1 ring-line transition-colors hover:bg-tint"
         >
           <AnimatePresence mode="wait" initial={false}>
-            <motion.span
+            <m.span
               key={copied ? "ok" : "copy"}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -51,7 +51,7 @@ export default function Contact() {
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             >
               {copied ? "Email tersalin" : "Salin alamat email"}
-            </motion.span>
+            </m.span>
           </AnimatePresence>
         </button>
         <span role="status" className="sr-only">

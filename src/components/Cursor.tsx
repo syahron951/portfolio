@@ -5,7 +5,7 @@
 // Hanya desktop (pointer: fine) dan bila gerak diizinkan.
 
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { m, useMotionValue, useSpring } from "motion/react";
 import { useIsDesktop, useReducedMotion } from "@/lib/motion-prefs";
 
 const spring = { stiffness: 380, damping: 40, mass: 0.6 }; // damping tinggi = tanpa pantulan
@@ -46,7 +46,7 @@ export default function Cursor() {
   if (!enabled) return null;
 
   return (
-    <motion.div
+    <m.div
       aria-hidden
       className="pointer-events-none fixed left-0 top-0 z-[90] rounded-full border border-accent-soft bg-accent-soft/25"
       style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}

@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react";
 import { chapters } from "@/content/chapters";
 import { site } from "@/config/site";
 
@@ -45,7 +45,7 @@ export default function Navbar() {
   const solid = !atTop || open;
 
   return (
-    <motion.header
+    <m.header
       className="fixed inset-x-0 top-0 z-50"
       animate={{ y: hidden ? "-110%" : "0%" }}
       transition={{ duration: 0.6, ease }}
@@ -102,7 +102,7 @@ export default function Navbar() {
 
         <AnimatePresence>
           {open && (
-            <motion.ul
+            <m.ul
               id="menu-hp"
               className="overflow-hidden px-5 md:hidden"
               initial={{ height: 0, opacity: 0 }}
@@ -122,10 +122,10 @@ export default function Navbar() {
                 </li>
               ))}
               <li className="h-4" aria-hidden />
-            </motion.ul>
+            </m.ul>
           )}
         </AnimatePresence>
       </div>
-    </motion.header>
+    </m.header>
   );
 }

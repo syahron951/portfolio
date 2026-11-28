@@ -101,7 +101,8 @@ body::after {
 h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; line-height: 1.08; }
 p { text-wrap: pretty; }
 
-/* Lenis */
+/* Lenis (desktop). Tanpa Lenis (HP) pakai smooth scroll native untuk link anchor. */
+html:not(.lenis) { scroll-behavior: smooth; }
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 
@@ -138,8 +139,15 @@ html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
   animation-delay: calc(var(--i, 0) * 70ms + 80ms);
 }
 @keyframes word-in {
-  from { opacity: 0; filter: blur(10px); transform: translateY(0.18em); }
-  to { opacity: 1; filter: blur(0); transform: none; }
+  from { opacity: 0; transform: translateY(0.18em); }
+  to { opacity: 1; transform: none; }
+}
+/* Blur hanya di desktop: animasi filter mahal untuk GPU/CPU HP. */
+@media (pointer: fine) {
+  @keyframes word-in {
+    from { opacity: 0; filter: blur(10px); transform: translateY(0.18em); }
+    to { opacity: 1; filter: blur(0); transform: none; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

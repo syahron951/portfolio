@@ -2,7 +2,7 @@
 
 // Tautan berbentuk tombol. Hover/tap = Motion (mengangkat sedikit, tanpa pantulan).
 
-import { motion } from "motion/react";
+import { m } from "motion/react";
 
 type Props = {
   href: string;
@@ -19,7 +19,7 @@ const styles = {
 
 export default function Button({ href, children, variant = "solid", external, className = "" }: Props) {
   return (
-    <motion.a
+    <m.a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-medium transition-colors duration-300 ${styles[variant]} ${className}`}
@@ -28,6 +28,6 @@ export default function Button({ href, children, variant = "solid", external, cl
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
-    </motion.a>
+    </m.a>
   );
 }

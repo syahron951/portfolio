@@ -3,7 +3,7 @@
 // Naik pelan saat masuk layar (Motion). Dipakai untuk kartu/plate saja —
 // jangan dipakai pada elemen yang dianimasikan GSAP.
 
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useReducedMotion } from "@/lib/motion-prefs";
 
 export default function Rise({
@@ -17,7 +17,7 @@ export default function Rise({
 }) {
   const reduced = useReducedMotion();
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={reduced ? false : { opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -25,6 +25,6 @@ export default function Rise({
       transition={{ duration: 1.1, delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

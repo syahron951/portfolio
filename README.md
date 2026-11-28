@@ -1,55 +1,68 @@
-# ODYSSEY — Portfolio of M. Abdullah Syahroni
+# Portofolio M. Abdullah Syahroni — "Kabut Sage"
 
-Personal portfolio. Built with Next.js (App Router), React, TypeScript, Tailwind CSS, and Framer Motion.
+Portofolio pribadi: satu halaman panjang dengan enam bab (Pagi, Akar, Jejak, Karya, Alat, Sapa)
+dan tiga studi kasus di `/work/[slug]`. Tema terang "pagi berkabut" dengan mode gelap "hutan malam"
+yang mengikuti setelan sistem.
 
-This repository is being rebuilt per the strategy/production documents in the
-project root (`ODYSSEY_VISION.md`, `ODYSSEY_PRODUCTION_BIBLE.md`, etc.).
-**Current stage: Phase 2 — The Voyage.** A single-scroll, server-rendered, dark,
-English-only narrative structured as six cinematic chapters (Ignition → Escape
-Velocity → Instruments → Charted Lights → The Frontier → The Constellation) with
-a progress rail, scroll-linked parallax/atmosphere, and scene transitions — all
-in 2D/CSS. V3 (3D/WebGL/shaders/sound/i18n) is intentionally not built.
+## Stack
 
-## Getting started
+- **Next.js 16** (App Router, semua halaman statis) · **React 19** · **TypeScript strict** · **Tailwind CSS 4**
+- **Motion** (`motion/react`): animasi UI (navbar, tombol, kursor, kartu naik, menu HP)
+- **GSAP + ScrollTrigger + SplitText**: koreografi scroll, dimuat dinamis **khusus desktop**
+- **Lenis** (`lenis/react`): smooth scroll, disinkronkan ke `gsap.ticker` saat GSAP aktif
+- **React Three Fiber + drei**: satu scene 3D di hero (batu kaca)
+
+## Menjalankan
 
 ```bash
 pnpm install
-pnpm dev      # http://localhost:3000
-pnpm build    # production build
+pnpm dev        # http://localhost:3000
+pnpm build      # build produksi
+pnpm lint
+pnpm exec tsc --noEmit
 ```
 
-## Project structure
+> pnpm 11 meminta persetujuan build script. `sharp` dan `unrs-resolver` sudah disetujui di
+> `pnpm-workspace.yaml` lokal (di-ignore git). Di mesin baru: `pnpm approve-builds sharp unrs-resolver`.
+
+## Struktur
 
 ```
 src/
-  app/                    # single route: / (the full scroll) + layout
+  app/
+    layout.tsx            font, metadata, MotionRoot, navbar, footer, kursor
+    page.tsx              enam bab beranda
+    work/[slug]/          halaman studi kasus (+ opengraph-image)
+    opengraph-image.tsx   OG image dinamis (next/og)
+    robots.ts sitemap.ts not-found.tsx globals.css (design tokens)
   components/
-    sections/             # Hero, About, Work (Lumero), Vision, Contact
-    Navbar.tsx Footer.tsx SpaceBackground.tsx Reveal.tsx Container.tsx
-  config/site.ts          # ← canonical identity (name, email, socials). Edit here.
-  lib/fonts.ts            # next/font (Space Grotesk / Inter / JetBrains Mono)
-  data/projects.ts        # real projects only
-  types/project.ts        # canonical Project type
+    hero/                 Hero, HeroVisual (poster + lazy 3D), PebbleScene (R3F)
+    sections/             About, Journey, Work, Skills, Contact
+    work/                 ArchitectureDiagram (SVG)
+    MotionRoot.tsx        Lenis + GSAP loader, useGsap(), useScrollScene()
+    Chapter.tsx Navbar.tsx Footer.tsx Button.tsx Rise.tsx Cursor.tsx
+  content/                SEMUA teks & data: home, chapters, experience, projects, skills
+  config/site.ts          identitas: nama, peran, email, sosial, URL situs
+  lib/                    motion-prefs (media query hooks), og (OG image)
+public/
+  hero/pebble-{light,dark}.webp   poster statis 3D (fallback & LCP)
+  work/<slug>/cover.webp          cover proyek (placeholder; ganti dengan screenshot asli)
+docs/
+  BRIEF_KABUT_SAGE.md     brief desain
+  archive/                dokumen & desain era "Odyssey" (tidak dipakai)
 ```
 
-## Editing identity & content
+## Mengedit konten
 
-- **Identity** (name, email, GitHub/LinkedIn/Instagram): edit `src/config/site.ts`
-  only. Every component reads from there.
+- Identitas → `src/config/site.ts`
+- Teks beranda → `src/content/home.ts`
+- Pengalaman → `src/content/experience.ts`
+- Proyek & studi kasus → `src/content/projects.ts`
+- Keahlian → `src/content/skills.ts`
 
-## ⚠️ Human TODOs (do not auto-fill — must be truthful)
+Cari `TODO(syahroni)` untuk data yang masih perlu diisi. Jangan mengisi angka/hasil yang tidak nyata.
 
-Real content is added only when verifiable; the rest is flagged, not invented:
+## Deploy
 
-- [x] **Lumero** description + live link — added (real, owner-provided).
-- [ ] `src/data/projects.ts` — add Lumero's real **tech stack** (not provided yet).
-- [ ] `LUMERO_CASE_STUDY.md` — complete the sections marked **`NEEDS YOUR INPUT`**
-      (technical decisions, architecture, challenges, outcomes, learnings).
-- [ ] `src/app/about/page.tsx` — confirm the skills list reflects what you
-      actually use.
-
-## Conventions
-
-- **Design tokens** live as CSS variables in `src/app/globals.css`. Prefer
-  tokens over raw hex/rgba in new code.
-- **No fabricated content.** Every project, link, and claim must be real.
+Terhubung ke Vercel. Set `NEXT_PUBLIC_SITE_URL` (mis. `https://syahr.vercel.app`) di Environment
+Variables. Push ke branch selain `main` menghasilkan preview deployment.

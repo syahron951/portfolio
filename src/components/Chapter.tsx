@@ -24,9 +24,10 @@ export default function Chapter({ id, title, intro, tint, children }: Props) {
     const h = root.querySelector("[data-split]");
     if (!h) return;
     const split = SplitText.create(h, { type: "words" });
+    // Tanpa memudarkan opacity: teks tetap memenuhi kontras di setiap posisi scroll.
     gsap.from(split.words, {
-      opacity: 0.18,
-      filter: "blur(6px)",
+      yPercent: 35,
+      filter: "blur(5px)",
       stagger: 0.08,
       ease: "none",
       scrollTrigger: { trigger: h, start: "top 85%", end: "top 45%", scrub: 0.6 },

@@ -1,7 +1,8 @@
 "use client";
 
 // Lapisan gerak global.
-// - Lenis (smooth scroll) aktif kecuali prefers-reduced-motion.
+// - Lenis (smooth scroll) hanya di desktop & bila motion diizinkan. Di layar
+//   sentuh scroll tetap native, jadi Lenis hanya menambah beban di HP.
 // - GSAP + ScrollTrigger + SplitText dimuat dinamis HANYA di desktop
 //   (mouse + layar lebar). Di HP/sentuh GSAP tidak diunduh sama sekali.
 // - Saat GSAP aktif, Lenis digerakkan oleh gsap.ticker (satu loop rAF).
@@ -9,6 +10,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { ReactLenis, useLenis } from "lenis/react";
+import { LazyMotion } from "motion/react";
 import type { gsap as Gsap } from "gsap";
 import type { ScrollTrigger as ScrollTriggerT } from "gsap/ScrollTrigger";
 import type { SplitText as SplitTextT } from "gsap/SplitText";
@@ -21,6 +23,7 @@ export type GsapKit = {
 };
 
 const GsapContext = createContext<GsapKit | null>(null);
+const loadMotionFeatures = () => import("@/lib/motion-features").then((r) => r.default);
 
 /** GSAP kit when scroll choreography is allowed (desktop, motion OK), else null. */
 export function useGsap() {
@@ -90,10 +93,12 @@ export default function MotionRoot({ children }: { children: React.ReactNode }) 
   );
 
   return (
-    <GsapContext.Provider value={kit}>
-      {!reduced && <ReactLenis root options={options} />}
-      {!reduced && kit && <TickerBridge kit={kit} />}
-      {children}
-    </GsapContext.Provider>
+    <LazyMotion features={loadMotionFeatures} strict>
+      <GsapContext.Provider value={kit}>
+        {desktop && !reduced && <ReactLenis root options={options} />}
+        {kit && <TickerBridge kit={kit} />}
+        {children}
+      </GsapContext.Provider>
+    </LazyMotion>
   );
 }
