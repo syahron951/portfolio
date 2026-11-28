@@ -1,313 +1,153 @@
 @import "tailwindcss";
 
 /* ===========================================================================
-   ODYSSEY — The Briefing (MVP)
-   Design tokens: single source of truth. Dark-only, one warm accent.
-   Fonts are self-hosted via next/font (see src/lib/fonts.ts).
+   KABUT SAGE — design tokens (single source of truth).
+   Pagi berkabut di taman yang tenang. Terang = default; "hutan malam" mengikuti
+   prefers-color-scheme. Komponen memakai token SEMANTIK (bg, surface, text, …),
+   bukan hex. Kontras sudah dicek (lihat CLAUDE.md):
+     - ink-soft TIDAK boleh di atas sage-100 (4.49:1) → pakai ink.
    =========================================================================== */
-:root {
-  /* Surfaces — deep ink */
-  --bg:        #08090d;
-  --bg-elev:   #0e1016;
-  --bg-elev-2: #14161d;
+@theme {
+  /* Palet mentah (dari brief) */
+  --color-mist-0: #f8f8f4;
+  --color-mist-50: #f1f0ea;
+  --color-sage-100: #e3e8df;
+  --color-sage-200: #b8c9b8;
+  --color-sage-600: #4f6b5c;
+  --color-ink: #26332c;
+  --color-ink-soft: #5e6b62;
+  --color-forest: #18211c;
 
-  /* Text (all AA on --bg) */
-  --text:        #ececf1;
-  --text-dim:    #aab0bd;
-  --text-faint:  #7f8593;
+  /* Semantik (di-override untuk mode gelap di bawah) */
+  --color-bg: var(--color-mist-50);
+  --color-surface: var(--color-mist-0);
+  --color-tint: var(--color-sage-100);
+  --color-line: color-mix(in oklab, var(--color-sage-200) 70%, transparent);
+  --color-text: var(--color-ink);
+  --color-text-soft: var(--color-ink-soft);
+  --color-accent: var(--color-sage-600);
+  --color-accent-soft: var(--color-sage-200);
+  --color-on-accent: var(--color-mist-0);
 
-  /* Lines */
-  --line:        rgba(255, 255, 255, 0.10);
-  --line-strong: rgba(255, 255, 255, 0.18);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  /* The one accent — "first light" */
-  --accent:      #e8b65a;
-  --accent-bright:#ffd79a;
-  --accent-soft: rgba(232, 182, 90, 0.12);
-  --accent-line: rgba(232, 182, 90, 0.30);
+  --radius-soft: 16px;
+  --radius-plate: 24px;
 
-  /* Shape & rhythm */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --maxw: 1080px;
-  --pad: clamp(20px, 5vw, 64px);
+  --shadow-mist: 0 1px 2px rgb(38 51 44 / 0.04), 0 12px 32px -12px rgb(79 107 92 / 0.18);
 
-  --font-display: var(--font-display), system-ui, sans-serif;
-  --font-sans:    var(--font-sans), system-ui, sans-serif;
-  --font-mono:    var(--font-mono), ui-monospace, monospace;
+  --ease-mist: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out, tanpa pantulan */
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* "Hutan malam" — hijau sangat tua, bukan hitam. */
+    --color-bg: var(--color-forest);
+    --color-surface: #1f2a24;
+    --color-tint: #26332c;
+    --color-line: rgb(184 201 184 / 0.18);
+    --color-text: #e8ede6;
+    --color-text-soft: #a9b5ac;
+    --color-accent: var(--color-sage-200);
+    --color-accent-soft: #4f6b5c;
+    --color-on-accent: var(--color-forest);
+    --shadow-mist: 0 1px 2px rgb(0 0 0 / 0.2), 0 16px 40px -16px rgb(0 0 0 / 0.45);
+  }
+}
 
+/* ---------- Dasar ---------- */
 html {
-  scroll-behavior: smooth;
+  background: var(--color-bg);
+  color: var(--color-text);
+  color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--text);
   font-family: var(--font-sans);
-  line-height: 1.6;
-  overflow-x: hidden;
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "kern", "liga", "calt";
+  overflow-x: clip;
 }
 
-::selection { background: var(--accent-soft); color: var(--accent-bright); }
+/* Gradasi kabut: lapisan tetap di belakang semua konten. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(180deg, var(--color-mist-0) 0%, #e9ece3 100%);
+  pointer-events: none;
+}
+/* Grain tipis (≤ 4%). */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.035;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  body::before { background: linear-gradient(180deg, #1c2620 0%, var(--color-forest) 100%); }
+  body::after { opacity: 0.04; }
+}
+
+::selection { background: var(--color-accent-soft); color: var(--color-text); }
+
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; line-height: 1.08; }
+p { text-wrap: pretty; }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+
+/* Fokus terlihat untuk semua kontrol. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 100;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  transition: top 0.3s var(--ease-mist);
+}
+.skip-link:focus { top: 16px; }
+
+/* Kursor custom hanya aktif saat kelas ini terpasang (desktop, gerak diizinkan). */
+html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
+
+/* Intro hero per kata: blur → tajam. CSS (bukan JS) supaya terlihat sejak paint
+   pertama dan tidak menunda LCP. Lihat CLAUDE.md "Pembagian animasi". */
+.word-in {
+  display: inline-block;
+  animation: word-in 1s var(--ease-mist) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 80ms);
+}
+@keyframes word-in {
+  from { opacity: 0; filter: blur(10px); transform: translateY(0.18em); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
-
-/* ===========================
-   REVEAL — CSS-only entrance.
-   Visible by default; animation is pure enhancement (fill-mode: both always
-   ends at opacity:1). No JS / IntersectionObserver dependency, so content can
-   never be left invisible.
-   =========================== */
-.reveal {
-  animation: reveal-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes reveal-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .reveal { animation: none; opacity: 1; transform: none; }
-}
-
-/* ===========================
-   LAYOUT
-   =========================== */
-.container {
-  width: 100%;
-  max-width: var(--maxw);
-  margin: 0 auto;
-  padding-inline: var(--pad);
-}
-
-.section {
-  position: relative;
-  z-index: 1;
-  padding-block: clamp(72px, 12vh, 140px);
-}
-
-/* ===========================
-   CHAPTERS (the voyage)
-   =========================== */
-.chapter {
-  position: relative;
-  z-index: 1;
-  padding-block: clamp(96px, 16vh, 180px);
-  overflow: hidden;
-  scroll-margin-top: 76px; /* anchor jumps clear the fixed navbar */
-}
-.chapter > .container { position: relative; z-index: 1; }
-
-/* Chapter header */
-.chapter-kicker { display: flex; align-items: center; gap: 14px; }
-.chapter-roman {
-  font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500;
-  letter-spacing: 0.1em; color: var(--accent);
-}
-.chapter-rule { width: 46px; height: 1px; background: var(--accent-line); }
-.chapter-name {
-  font-family: var(--font-mono); font-size: 0.72rem;
-  letter-spacing: 0.28em; text-transform: uppercase; color: var(--text-faint);
-}
-
-/* Hand-off line — narrative continuity into the next chapter */
-.handoff {
-  margin-top: 44px;
-  font-family: var(--font-mono); font-size: 0.78rem;
-  letter-spacing: 0.06em; color: var(--text-faint);
-}
-
-.instrument-card {
-  background: var(--bg-elev); border: 1px solid var(--line);
-  border-radius: var(--radius-md); padding: 24px 26px; height: 100%;
-  transition: border-color 0.22s ease, transform 0.22s ease, background 0.22s ease;
-}
-.instrument-card:hover { border-color: var(--accent-line); transform: translateY(-3px); background: var(--bg-elev-2); }
-.instrument-cat {
-  display: flex; align-items: center; gap: 10px;
-  font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.2em;
-  text-transform: uppercase; color: var(--accent); margin-bottom: 16px;
-}
-.instrument-cat::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-.meta-label { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 6px; }
-
-/* ===========================
-   TOP PROGRESS BAR (journey progress; primary cue on mobile)
-   =========================== */
-.scroll-progress {
-  position: fixed; top: 0; left: 0; right: 0;
-  height: 2px; transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-bright));
-  z-index: 60; will-change: transform;
-}
-
-/* ===========================
-   PROGRESS RAIL (desktop)
-   =========================== */
-.rail { display: none; }
-@media (min-width: 1100px) {
-  .rail {
-    display: block;
-    position: fixed; top: 50%; left: 28px; transform: translateY(-50%);
-    z-index: 40;
-  }
-}
-.rail-list { list-style: none; display: flex; flex-direction: column; gap: 16px; margin: 0; }
-.rail-item {
-  display: flex; align-items: center; gap: 12px;
-  text-decoration: none; opacity: 0.55;
-  transition: opacity 0.2s ease;
-}
-.rail-item:hover { opacity: 1; }
-.rail-item.is-active { opacity: 1; }
-.rail-dot {
-  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-  background: transparent; border: 1px solid var(--line-strong);
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.rail-item.is-active .rail-dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 8px var(--accent); }
-.rail-label {
-  font-family: var(--font-mono); font-size: 0.68rem;
-  letter-spacing: 0.06em; color: var(--text-dim);
-  opacity: 0; transform: translateX(-4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  white-space: nowrap;
-}
-.rail-item:hover .rail-label, .rail-item.is-active .rail-label { opacity: 1; transform: translateX(0); }
-.rail-roman { color: var(--accent); }
-.rail-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-
-/* ===========================
-   TYPOGRAPHY
-   =========================== */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.display {
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  text-wrap: balance;
-}
-
-h1.display { font-size: clamp(2.9rem, 9vw, 6rem); line-height: 0.98; letter-spacing: -0.03em; }
-h2.display { font-size: clamp(2.05rem, 5vw, 3.5rem); line-height: 1.04; letter-spacing: -0.02em; }
-h3.display { font-size: clamp(1.3rem, 3vw, 1.9rem); }
-
-.lead {
-  font-size: clamp(1.08rem, 2vw, 1.32rem);
-  color: var(--text-dim);
-  line-height: 1.62;
-  max-width: 56ch;
-  text-wrap: pretty;
-}
-
-.body {
-  font-size: 1.04rem;
-  color: var(--text-dim);
-  line-height: 1.75;
-  max-width: 60ch;
-  text-wrap: pretty;
-}
-
-.muted { color: var(--text-faint); }
-.accent-text { color: var(--accent); }
-
-/* ===========================
-   BUTTONS
-   =========================== */
-.btn {
-  display: inline-flex; align-items: center; gap: 9px;
-  padding: 13px 26px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem; font-weight: 500;
-  letter-spacing: 0.08em; text-transform: uppercase;
-  border-radius: var(--radius-sm);
-  text-decoration: none; cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), background 0.18s ease,
-              border-color 0.18s ease, color 0.18s ease, box-shadow 0.22s ease, gap 0.2s ease;
-}
-.btn:hover { gap: 12px; }
-.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-.btn-primary {
-  background: var(--accent);
-  color: #1a1206;
-  border: 1px solid var(--accent);
-}
-.btn-primary:hover {
-  background: var(--accent-bright); border-color: var(--accent-bright);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(232,182,90,0.22);
-}
-
-.btn-ghost {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--line-strong);
-}
-.btn-ghost:hover { border-color: var(--accent-line); color: var(--accent); transform: translateY(-2px); }
-
-/* ===========================
-   TAGS
-   =========================== */
-.tag {
-  display: inline-block;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-dim);
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-}
-
-/* ===========================
-   LINKS
-   =========================== */
-.link {
-  color: var(--text);
-  text-decoration: none;
-  border-bottom: 1px solid var(--accent-line);
-  transition: color 0.18s ease, border-color 0.18s ease;
-}
-.link:hover { color: var(--accent); border-color: var(--accent); }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-
-/* Skip link (accessibility) */
-.skip-link {
-  position: absolute; left: -9999px; top: 0; z-index: 1000;
-  background: var(--accent); color: #1a1206;
-  padding: 10px 16px; border-radius: 0 0 var(--radius-sm) 0;
-  font-family: var(--font-mono); font-size: 0.8rem;
-}
-.skip-link:focus { left: 0; }
-
-/* ===========================
-   SCROLLBAR
-   =========================== */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--bg-elev-2); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--line-strong); }

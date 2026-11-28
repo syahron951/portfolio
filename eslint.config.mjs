@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Arsip desain lama & worktree agen — bukan kode aplikasi.
+    "docs/**",
+    ".claude/**",
   ]),
 ]);
 

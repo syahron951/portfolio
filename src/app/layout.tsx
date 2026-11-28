@@ -1,44 +1,62 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import ClientLayout from "./Clientlayout";
-import { site } from "@/config/site";
-import { display, sans, mono } from "@/lib/fonts";
+import { site, siteUrl } from "@/config/site";
+import MotionRoot from "@/components/MotionRoot";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import Cursor from "@/components/Cursor";
 
-// Set NEXT_PUBLIC_SITE_URL to the real deploy origin in production so OG/Twitter
-// and canonical URLs resolve absolutely. Falls back to localhost in dev.
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const title = `${site.name} · ${site.roles.join(" & ")}`;
 
 export const viewport: Viewport = {
-    colorScheme: "dark",
-    themeColor: "#08090d",
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f1f0ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#18211c" },
+  ],
 };
 
 export const metadata: Metadata = {
-    metadataBase: new URL(siteUrl),
-    title: `${site.name} · Fullstack Developer`,
-    description: `${site.name} — ${site.tagline}. Builder of Lumero, a real food & beverage platform. Building real things with modern web technologies.`,
-    keywords: ["Fullstack Developer", "Software Engineer", "React", "Next.js", "Portfolio", "M. Abdullah Syahroni", "Lumero"],
-    authors: [{ name: site.name }],
-    openGraph: {
-        title: `${site.name} · Fullstack Developer & Builder`,
-        description: `${site.tagline}. Builder of Lumero — a real, deployed F&B platform.`,
-        type: "website",
-        locale: "en_US",
-        siteName: site.name,
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: `${site.name} · Fullstack Developer & Builder`,
-        description: `${site.tagline}. Builder of Lumero.`,
-    },
+  metadataBase: new URL(siteUrl),
+  title: { default: title, template: `%s · ${site.shortName}` },
+  description: site.description,
+  authors: [{ name: site.name, url: site.socials.github }],
+  alternates: { canonical: "/" },
+  openGraph: {
+    title,
+    description: site.description,
+    type: "website",
+    locale: "id_ID",
+    siteName: site.name,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image", title, description: site.description },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-    return (
-        <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-        <body>
-        <ClientLayout>{children}</ClientLayout>
-        </body>
-        </html>
-    );
+  return (
+    <html lang="id" className={jakarta.variable}>
+      <body>
+        <a href="#main" className="skip-link">
+          Lewati ke konten
+        </a>
+        <MotionRoot>
+          <Navbar />
+          <main id="main" tabIndex={-1} className="outline-none">
+            {children}
+          </main>
+          <Footer />
+          <Cursor />
+        </MotionRoot>
+      </body>
+    </html>
+  );
 }

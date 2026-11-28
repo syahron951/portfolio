@@ -1,45 +1,62 @@
-import type { ReactNode } from "react";
-import Container from "@/components/Container";
-import Reveal from "@/components/Reveal";
+"use client";
 
-/**
- * Chapter shell for the voyage. Renders a numbered header (roman + name) and
- * the chapter body. The atmospheric background is the shared WebGL star-voyage
- * (see VoyageBackground); chapters themselves are transparent so it shows through.
- *
- * Server component — content is SSR'd and visible by default.
- */
-export default function Chapter({
-    id,
-    roman,
-    name,
-    children,
-    full = false,
-}: {
-    id: string;
-    roman: string;
-    name: string;
-    children: ReactNode;
-    full?: boolean;
-}) {
-    return (
-        <section
-            id={id}
-            data-chapter={id}
-            className="chapter"
-            aria-label={`Chapter ${roman}: ${name}`}
-            style={full ? { minHeight: "100svh", display: "flex", alignItems: "center" } : undefined}
-        >
-            <Container>
-                <Reveal>
-                    <p className="chapter-kicker">
-                        <span className="chapter-roman">{roman}</span>
-                        <span className="chapter-rule" />
-                        <span className="chapter-name">{name}</span>
-                    </p>
-                </Reveal>
-                {children}
-            </Container>
-        </section>
-    );
+// Kerangka satu bab: label kecil di kolom kiri (menempel di desktop),
+// judul + isi di kanan. Judul bab "mengendap" per kata saat di-scroll
+// (GSAP SplitText, desktop saja). Tanpa GSAP judul tampil normal.
+
+import { useRef } from "react";
+import { chapter, type ChapterId } from "@/content/chapters";
+import { useScrollScene } from "@/components/MotionRoot";
+
+type Props = {
+  id: ChapterId;
+  title: string;
+  intro?: string;
+  tint?: boolean;
+  children: React.ReactNode;
+};
+
+export default function Chapter({ id, title, intro, tint, children }: Props) {
+  const ref = useRef<HTMLElement>(null);
+  const { label } = chapter(id);
+
+  useScrollScene(ref, ({ gsap, SplitText }, root) => {
+    const h = root.querySelector("[data-split]");
+    if (!h) return;
+    const split = SplitText.create(h, { type: "words" });
+    gsap.from(split.words, {
+      opacity: 0.18,
+      filter: "blur(6px)",
+      stagger: 0.08,
+      ease: "none",
+      scrollTrigger: { trigger: h, start: "top 85%", end: "top 45%", scrub: 0.6 },
+    });
+  });
+
+  return (
+    <section
+      ref={ref}
+      id={id}
+      aria-labelledby={`${id}-judul`}
+      className={`scroll-mt-20 ${tint ? "bg-tint/60" : ""}`}
+    >
+      <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-6 px-5 py-24 sm:px-8 md:py-32 lg:grid-cols-[10rem_1fr]">
+        <p className="flex items-center gap-3 self-start text-sm font-medium text-accent lg:sticky lg:top-28">
+          <span aria-hidden className="h-px w-8 bg-accent-soft" />
+          {label}
+        </p>
+        <div className="min-w-0">
+          <h2
+            id={`${id}-judul`}
+            data-split
+            className="max-w-[18ch] text-[clamp(2.1rem,4.6vw,3.6rem)] font-normal"
+          >
+            {title}
+          </h2>
+          {intro && <p className="mt-6 max-w-[60ch] text-lg text-text-soft">{intro}</p>}
+          <div className="mt-14">{children}</div>
+        </div>
+      </div>
+    </section>
+  );
 }
