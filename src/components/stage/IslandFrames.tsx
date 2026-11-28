@@ -33,8 +33,8 @@ function Frame({ k, theme }: { k: number; theme: "light" | "dark" }) {
 }
 
 export default function IslandFrames({ count }: { count: number }) {
-  // Bab 0 & 1 dipasang sejak awal (hero + bab berikutnya); sisanya saat didekati.
-  const [mounted, setMounted] = useState<Set<number>>(() => new Set([0, 1]));
+  // Hanya pulau hero dipasang sejak awal; bab lain saat didekati (±1 layar).
+  const [mounted, setMounted] = useState<Set<number>>(() => new Set([0]));
 
   useEffect(() => {
     const stage = document.querySelector<HTMLElement>("[data-stage]");

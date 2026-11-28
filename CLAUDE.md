@@ -69,7 +69,10 @@ berlapis (parallax). Baca sebelum mengubah desain.
 ## Performa
 - Analisis bundle: `ANALYZE=true pnpm exec next build --webpack` → `.next/analyze/client.html`.
 - Ukur FPS/frame dengan rekaman 10 dtk mouse + scroll di build produksi (bukan dev), juga dengan CPU 4×.
-- Angka acuan Lighthouse sebenarnya: PageSpeed Insights pada URL preview Vercel.
+- Lighthouse lokal (build produksi, 2.5D): mobile ±92 / 100 / 100 / 100, desktop ±99 / 100 / 100 / 100.
+  Transfer awal ±363 KB HP / ±496 KB desktop. JS beranda ±202 KB (HP) / ±251 KB (desktop).
+- **Favicon**: pakai `src/app/icon.svg` (kecil). `favicon.ico` lama 444 KB pernah jadi separuh transfer.
+- Angka acuan sebenarnya: PageSpeed Insights pada URL preview Vercel.
 
 ## Kerja
 - Sebelum selesai: `pnpm build`, `pnpm exec tsc --noEmit`, `pnpm lint` harus bersih.
