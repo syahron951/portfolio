@@ -6,6 +6,7 @@ import MotionRoot from "@/components/MotionRoot";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
+import Sky from "@/components/Sky";
 import { themeInitScript } from "@/lib/theme-script";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           Lewati ke konten
         </a>
+        <Sky />
         <MotionRoot>
           <Navbar />
           <main id="main" tabIndex={-1} className="outline-none">

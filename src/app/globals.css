@@ -74,12 +74,12 @@ body {
   overflow-x: clip;
 }
 
-/* Gradasi kabut: lapisan tetap di belakang semua konten. */
+/* Gradasi kabut: fallback paling bawah (di bawah langit shader & pulau 3D). */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: -30;
   background: linear-gradient(180deg, var(--color-mist-0) 0%, #e9ece3 100%);
   pointer-events: none;
 }

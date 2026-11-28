@@ -47,8 +47,7 @@ function readHDR(buf) {
     p++;
     return s;
   };
-  let l;
-  while ((l = line()) !== "");
+  while (line() !== ""); // lewati header sampai baris kosong
   const [, h, , w] = line().split(" ").map((x, i) => (i % 2 ? Number(x) : x));
   const data = new Float32Array(w * h * 3);
   const scan = new Uint8Array(w * 4);
@@ -182,7 +181,10 @@ function nearest([r, g, b]) {
   let best = PALETTE[0], d = Infinity;
   for (const c of PALETTE) {
     const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-    if (Math.abs(l - L) < d) (d = Math.abs(l - L)), (best = c);
+    if (Math.abs(l - L) < d) {
+      d = Math.abs(l - L);
+      best = c;
+    }
   }
   return best;
 }
