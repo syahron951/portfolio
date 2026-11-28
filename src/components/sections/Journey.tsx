@@ -18,7 +18,7 @@ export default function Journey() {
           className="absolute bottom-2 left-[4px] top-2 w-[3px] origin-top rounded-full bg-accent-soft"
         />
         {experience.map((e) => (
-          <li key={`${e.org}-${e.start}`} className="relative">
+          <li key={`${e.org}-${e.start}`} data-step className="relative rounded-[var(--radius-soft)] bg-bg/60 p-5 ring-1 ring-line">
             <span
               aria-hidden
               data-dot

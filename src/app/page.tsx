@@ -5,6 +5,7 @@ import Work from "@/components/sections/Work";
 import Skills from "@/components/sections/Skills";
 import Contact from "@/components/sections/Contact";
 import IslandBackdrop from "@/components/island/IslandBackdrop";
+import FogBand from "@/components/sections/FogBand";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -17,6 +18,7 @@ export default function HomePage() {
       <IslandBackdrop hasModels={hasModels} />
       <Hero />
       <About />
+      <FogBand />
       <Journey />
       <Work />
       <Skills />

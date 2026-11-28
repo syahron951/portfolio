@@ -9,10 +9,14 @@ type Props = {
   title: string;
   intro?: string;
   tint?: boolean;
+  /** Latar panel (mis. video loop) — di bawah lapisan kaca, dekoratif. */
+  media?: React.ReactNode;
+  /** Panel lebar (galeri) — pulau tetap terlihat di tepi kanan. */
+  wide?: boolean;
   children: React.ReactNode;
 };
 
-export default function Chapter({ id, title, intro, tint, children }: Props) {
+export default function Chapter({ id, title, intro, tint, media, wide, children }: Props) {
   const { label } = chapter(id);
 
   return (
@@ -24,10 +28,17 @@ export default function Chapter({ id, title, intro, tint, children }: Props) {
         </p>
         {/* Panel kaca buram: teks selalu di atas permukaan solid (kontras AA) di depan pulau/langit. */}
         <div
-          className={`min-w-0 rounded-[var(--radius-plate)] p-7 shadow-mist ring-1 ring-line backdrop-blur-xl sm:p-10 lg:max-w-[40rem] ${
+          className={`relative isolate min-w-0 overflow-hidden rounded-[var(--radius-plate)] p-7 shadow-mist ring-1 ring-line backdrop-blur-xl sm:p-10 ${wide ? "lg:max-w-[58rem]" : "lg:max-w-[40rem]"} ${
             tint ? "bg-surface/85" : "bg-surface/80"
           }`}
         >
+          {media && (
+            <div aria-hidden className="absolute inset-0 -z-10">
+              {media}
+              {/* lapisan kaca di atas video: teks tetap kontras AA */}
+              <div className="absolute inset-0 bg-surface/80" />
+            </div>
+          )}
           <SplitHeading id={`${id}-judul`} className="max-w-[18ch] text-[clamp(2.1rem,4.6vw,3.6rem)] font-normal">
             {title}
           </SplitHeading>

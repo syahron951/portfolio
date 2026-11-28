@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
 import Sky from "@/components/Sky";
+import ScrollLeaf from "@/components/fx/ScrollLeaf";
 import { themeInitScript } from "@/lib/theme-script";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <Sky />
         <MotionRoot>
+          <ScrollLeaf />
           <Navbar />
           <main id="main" tabIndex={-1} className="outline-none">
             {children}

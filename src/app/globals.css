@@ -150,6 +150,17 @@ html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
   }
 }
 
+/* Burung / kupu-kupu melintas pelan di bab Sapa (mati saat reduced-motion). */
+@keyframes drift-across {
+  0% { transform: translate(30%, 10px); }
+  50% { transform: translate(-60%, -18px); }
+  100% { transform: translate(30%, 10px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drift-across { animation: drift-across 26s ease-in-out infinite; }
+  .drift-across-slow { animation: drift-across 38s ease-in-out infinite reverse; }
+}
+
 /* Batu hero di HP: melayang pelan, CSS saja (tanpa WebGL). Mati saat reduced-motion. */
 @keyframes pebble-float {
   0%, 100% { transform: translateY(0) rotate(0deg); }

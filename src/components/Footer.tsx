@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { site } from "@/config/site";
 
 export default function Footer() {
@@ -6,7 +7,12 @@ export default function Footer() {
       <p>
         © {new Date().getFullYear()} {site.name}
       </p>
-      <p>Dibuat di {site.location.split(",")[0]} dengan Next.js dan sedikit kabut.</p>
+      <p className="flex flex-wrap items-center gap-x-4">
+        <span>Dibuat di {site.location.split(",")[0]} dengan Next.js dan sedikit kabut.</span>
+        <Link href="/credits" className="inline-flex min-h-11 items-center underline decoration-accent-soft underline-offset-4 hover:text-text">
+          Kredit aset
+        </Link>
+      </p>
     </footer>
   );
 }

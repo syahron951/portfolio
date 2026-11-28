@@ -66,7 +66,10 @@ export default async function CaseStudyPage({ params }: Params) {
         )}
       </header>
 
-      <div className="relative mt-14 aspect-[16/10] overflow-hidden rounded-[var(--radius-plate)] shadow-mist">
+      <div
+        className="relative mt-14 aspect-[16/10] overflow-hidden rounded-[var(--radius-plate)] shadow-mist"
+        style={{ viewTransitionName: `cover-${p.slug}` }}
+      >
         <Image src={p.cover.src} alt={p.cover.alt} fill priority sizes="(min-width: 1024px) 64rem, 100vw" className="object-cover" />
       </div>
 
