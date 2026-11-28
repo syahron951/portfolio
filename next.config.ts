@@ -10,10 +10,11 @@ const withBundleAnalyzer = bundleAnalyzer({
 // Studio foto 3D (src/app/studio/page.studio.tsx) hanya ada saat STUDIO=1 (dipakai
 // scripts/render-layers.mjs). Build biasa tidak mengenal route itu → three/R3F/drei
 // tidak pernah masuk bundle produksi.
-const studio = process.env.STUDIO === "1";
+// Halaman review aset /lab (src/app/lab/page.lab.tsx) sama: hanya saat LAB=1.
+const extraPages = [process.env.STUDIO === "1" && "studio.tsx", process.env.LAB === "1" && "lab.tsx"].filter(Boolean) as string[];
 
 const nextConfig: NextConfig = {
-  pageExtensions: studio ? ["studio.tsx", "tsx", "ts"] : ["tsx", "ts"],
+  pageExtensions: [...extraPages, "tsx", "ts"],
   images: { formats: ["image/avif", "image/webp"] },
 };
 

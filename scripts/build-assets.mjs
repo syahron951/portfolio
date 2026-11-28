@@ -39,7 +39,7 @@ const PALETTE = ["#26332c", "#4f6b5c", "#5e6b62", "#b8c9b8", "#e3e8df", "#f8f8f4
 
 // ───────────────────────────── HDRI ─────────────────────────────
 // Radiance RGBE: decode (RLE baru), box-downsample, tulis ulang (RLE baru). Tanpa dependensi.
-function readHDR(buf) {
+export function readHDR(buf) {
   let p = 0;
   const line = () => {
     let s = "";
@@ -73,7 +73,7 @@ function readHDR(buf) {
   return { w, h, data };
 }
 
-function writeHDR({ w, h, data }) {
+export function writeHDR({ w, h, data }) {
   const head = Buffer.from(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y ${h} +X ${w}\n`, "ascii");
   const chunks = [head];
   const rgbe = new Uint8Array(w * 4);
@@ -101,7 +101,7 @@ function writeHDR({ w, h, data }) {
   return Buffer.concat(chunks);
 }
 
-function downsample({ w, h, data }, W, H) {
+export function downsample({ w, h, data }, W, H) {
   const o = new Float32Array(W * H * 3);
   const sx = w / W, sy = h / H;
   for (let Y = 0; Y < H; Y++)
@@ -312,6 +312,10 @@ function siblingsBytes(gltfPath) {
 }
 
 // ───────────────────────────── RUN ─────────────────────────────
+// Hanya jalan bila dieksekusi langsung (fungsi HDR juga dipakai skrip lain).
+import { pathToFileURL } from "node:url";
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+async function main() {
 console.log("Taman Kabut — pipeline aset");
 if (want("hdri")) await buildHDRI();
 if (want("models")) await buildModels();
@@ -321,4 +325,5 @@ if (want("lottie")) await buildLottie();
 if (report.length) {
   console.log("\nAset             asli → hasil");
   for (const [n, a, b] of report) console.log(`- ${n}: ${kb(a)} → ${kb(b)}`);
+}
 }

@@ -1,0 +1,195 @@
+{
+  "textureFormat": "WebP",
+  "assets": [
+    {
+      "file": "/forest/stump-2k.glb",
+      "name": "Tunggul (2k)",
+      "source": "https://polyhaven.com/a/tree_stump_01",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0 1.0",
+      "sourceTris": 41046,
+      "tris": 18111,
+      "bytes": 1026512,
+      "sourceBytes": 11375163,
+      "note": "dipotong rata + lingkar tahun prosedural, bake normal/AO/warna"
+    },
+    {
+      "file": "/forest/stump-1k.glb",
+      "name": "Tunggul (1k)",
+      "source": "https://polyhaven.com/a/tree_stump_01",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0 1.0",
+      "sourceTris": 41046,
+      "tris": 18111,
+      "bytes": 567956,
+      "sourceBytes": 11375163,
+      "note": "dipotong rata + lingkar tahun prosedural, bake normal/AO/warna"
+    },
+    {
+      "file": "/forest/props.glb",
+      "node": "rock_moss_set_02_rock12",
+      "name": "Batu lumut",
+      "source": "https://polyhaven.com/a/rock_moss_set_02",
+      "authors": [
+        "Kless Gyzen"
+      ],
+      "license": "CC0 1.0",
+      "sourceTris": 57647,
+      "tris": 7999,
+      "bytes": null,
+      "sourceBytes": 1942240
+    },
+    {
+      "file": "/forest/props.glb",
+      "node": "rock_moss_set_02_rock08",
+      "name": "Batu lumut",
+      "source": "https://polyhaven.com/a/rock_moss_set_02",
+      "authors": [
+        "Kless Gyzen"
+      ],
+      "license": "CC0 1.0",
+      "sourceTris": 57647,
+      "tris": 8000,
+      "bytes": null,
+      "sourceBytes": 1942240
+    },
+    {
+      "file": "/forest/props.glb",
+      "node": "fern_02_b",
+      "name": "Pakis",
+      "source": "https://polyhaven.com/a/fern_02",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0 1.0",
+      "sourceTris": 6232,
+      "tris": 2384,
+      "bytes": null,
+      "sourceBytes": 1146361
+    },
+    {
+      "file": "/forest/env.hdr",
+      "name": "HDRI hutan berkabut",
+      "source": "https://polyhaven.com/a/misty_pines",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "license": "CC0 1.0",
+      "bytes": 132657,
+      "sourceBytes": 1798128
+    }
+  ],
+  "propsBytes": 231176,
+  "media": {
+    "turntable": {
+      "label": "Video turntable (fallback HP)",
+      "files": [
+        {
+          "file": "/forest/turntable.webm",
+          "bytes": 291815
+        },
+        {
+          "file": "/forest/turntable.mp4",
+          "bytes": 247533
+        },
+        {
+          "file": "/forest/turntable-poster.avif",
+          "bytes": 9364
+        }
+      ]
+    },
+    "stump-34": {
+      "label": "Tunggul 3/4",
+      "master": "stump-34.png (2871 KB, assets-src)",
+      "files": [
+        {
+          "file": "/forest/renders/stump-34-2560.avif",
+          "bytes": 77330
+        },
+        {
+          "file": "/forest/renders/stump-34-2560.webp",
+          "bytes": 108992
+        },
+        {
+          "file": "/forest/renders/stump-34-1280.avif",
+          "bytes": 37724
+        },
+        {
+          "file": "/forest/renders/stump-34-1280.webp",
+          "bytes": 51796
+        }
+      ]
+    },
+    "rings-macro": {
+      "label": "Close-up lingkar tahun",
+      "master": "rings-macro.png (4031 KB, assets-src)",
+      "files": [
+        {
+          "file": "/forest/renders/rings-macro-2560.avif",
+          "bytes": 32336
+        },
+        {
+          "file": "/forest/renders/rings-macro-2560.webp",
+          "bytes": 55856
+        },
+        {
+          "file": "/forest/renders/rings-macro-1280.avif",
+          "bytes": 14869
+        },
+        {
+          "file": "/forest/renders/rings-macro-1280.webp",
+          "bytes": 24178
+        }
+      ]
+    },
+    "stump-amber": {
+      "label": "Tunggul, cahaya amber",
+      "master": "stump-amber.png (2461 KB, assets-src)",
+      "files": [
+        {
+          "file": "/forest/renders/stump-amber-2560.avif",
+          "bytes": 65623
+        },
+        {
+          "file": "/forest/renders/stump-amber-2560.webp",
+          "bytes": 100966
+        },
+        {
+          "file": "/forest/renders/stump-amber-1280.avif",
+          "bytes": 30587
+        },
+        {
+          "file": "/forest/renders/stump-amber-1280.webp",
+          "bytes": 46450
+        }
+      ]
+    },
+    "hero-poster": {
+      "label": "Poster hero",
+      "master": "hero-poster.png (2160 KB, assets-src)",
+      "files": [
+        {
+          "file": "/forest/renders/hero-poster-2560.avif",
+          "bytes": 51535
+        },
+        {
+          "file": "/forest/renders/hero-poster-2560.webp",
+          "bytes": 78728
+        },
+        {
+          "file": "/forest/renders/hero-poster-1280.avif",
+          "bytes": 24937
+        },
+        {
+          "file": "/forest/renders/hero-poster-1280.webp",
+          "bytes": 35926
+        }
+      ]
+    }
+  }
+}

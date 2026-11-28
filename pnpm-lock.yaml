@@ -73,8 +73,8 @@ importers:
         specifier: 1.65.1
         version: 1.65.1
       sharp:
-        specifier: 0.34.5
-        version: 0.34.5
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@20.19.33)
       tailwindcss:
         specifier: ^4
         version: 4.2.1
@@ -4812,6 +4812,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.34.5
       '@img/sharp-win32-ia32': 0.34.5
       '@img/sharp-win32-x64': 0.34.5
+    optional: true
 
   sharp@0.35.5(@types/node@20.19.33):
     dependencies:
