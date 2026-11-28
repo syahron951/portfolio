@@ -73,6 +73,15 @@ function FgTufts({ dark }: { dark: boolean }) {
   );
 }
 
+/** Waktu beku: pose angin yang enak dilihat (sebelum Ready memotret). */
+function Freeze() {
+  useEffect(() => {
+    wind.uTime.value = 12.0;
+    wind.uWindDir.value.set(Math.cos(0.6), Math.sin(0.6));
+  }, []);
+  return null;
+}
+
 function Ready() {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
@@ -139,8 +148,6 @@ function FogTexture({ near, dark }: { near: boolean; dark: boolean }) {
 }
 
 export default function StudioScene({ layer, view, dark, hasModels }: Props) {
-  wind.uTime.value = 12.0; // waktu beku: pose angin yang enak dilihat
-  wind.uWindDir.value.set(Math.cos(0.6), Math.sin(0.6));
   const key = CAMERA_KEYS[Math.max(0, Math.min(CAMERA_KEYS.length - 1, view))];
   const fog = layer === "fog-far" || layer === "fog-near";
 
@@ -190,6 +197,7 @@ export default function StudioScene({ layer, view, dark, hasModels }: Props) {
             )}
           </>
         )}
+        <Freeze />
         <Ready />
       </Suspense>
     </Canvas>
