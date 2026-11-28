@@ -32,7 +32,7 @@ export default function Contact() {
       )}
       <a
         href={`mailto:${site.email}`}
-        className="block break-all text-[clamp(1.4rem,3.2vw,2.6rem)] font-light leading-tight tracking-[-0.03em] text-accent underline decoration-accent-soft decoration-1 underline-offset-[0.18em] transition-colors hover:decoration-accent"
+        className="block text-[clamp(1.25rem,2.7vw,2.25rem)] [overflow-wrap:anywhere] font-light leading-tight tracking-[-0.03em] text-accent underline decoration-accent-soft decoration-1 underline-offset-[0.18em] transition-colors hover:decoration-accent"
       >
         {site.email}
       </a>

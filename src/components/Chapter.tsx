@@ -28,15 +28,15 @@ export default function Chapter({ id, title, intro, tint, media, wide, children 
         </p>
         {/* Panel kaca buram: teks selalu di atas permukaan solid (kontras AA) di depan pulau/langit. */}
         <div
-          className={`relative isolate min-w-0 overflow-hidden rounded-[var(--radius-plate)] p-7 shadow-mist ring-1 ring-line backdrop-blur-xl sm:p-10 ${wide ? "lg:max-w-[58rem]" : "lg:max-w-[40rem]"} ${
-            tint ? "bg-surface/85" : "bg-surface/80"
+          className={`relative isolate min-w-0 overflow-hidden rounded-[var(--radius-plate)] p-7 shadow-mist ring-1 ring-line sm:p-10 ${wide ? "lg:max-w-[58rem]" : "lg:max-w-[40rem]"} ${
+            tint ? "bg-panel-solid" : "bg-panel"
           }`}
         >
           {media && (
             <div aria-hidden className="absolute inset-0 -z-10">
               {media}
               {/* lapisan kaca di atas video: teks tetap kontras AA */}
-              <div className="absolute inset-0 bg-surface/80" />
+              <div className="absolute inset-0 bg-panel" />
             </div>
           )}
           <SplitHeading id={`${id}-judul`} className="max-w-[18ch] text-[clamp(2.1rem,4.6vw,3.6rem)] font-normal">

@@ -14,7 +14,7 @@ type Props = {
 
 const styles = {
   solid: "bg-accent text-on-accent shadow-mist",
-  ghost: "bg-surface/60 text-text ring-1 ring-line backdrop-blur hover:bg-surface",
+  ghost: "bg-panel text-text ring-1 ring-line hover:bg-surface",
 };
 
 export default function Button({ href, children, variant = "solid", external, className = "" }: Props) {

@@ -21,7 +21,7 @@ const all: Credit[] = [
     url: "https://polyhaven.com/a/kloppenheim_04",
     license: "CC0 1.0",
     licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
-    usage: "Pencahayaan lingkungan pulau 3D (diperkecil & di-host sendiri)",
+    usage: "Pencahayaan studio render pulau (render offline, tidak dimuat di halaman)",
     file: "island/env.hdr",
   },
   {
@@ -32,15 +32,6 @@ const all: Credit[] = [
     licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
     usage: "Pohon, semak, bunga, dan batu di pulau",
     file: "island/island.glb",
-  },
-  {
-    name: "Misty forest with sunlight filtering through trees",
-    author: "Pexels",
-    url: "https://www.pexels.com/video/misty-forest-with-sunlight-filtering-through-trees-30762707/",
-    license: "Pexels License",
-    licenseUrl: "https://www.pexels.com/license/",
-    usage: "Video transisi kabut (di-grade ke palet sage)",
-    file: "video/fog.mp4",
   },
   {
     name: "Close-up of dew on green leaf",
@@ -98,14 +89,6 @@ const all: Credit[] = [
     file: "lottie/skill-frontend.json",
   },
   {
-    name: "Paper Shaders (MeshGradient)",
-    author: "Paper (Lost Coast Labs)",
-    url: "https://shaders.paper.design",
-    license: "Apache-2.0",
-    licenseUrl: "https://github.com/paper-design/shaders/blob/main/LICENSE",
-    usage: "Langit gradien yang mengalir",
-  },
-  {
     name: "lottie-web",
     author: "Airbnb",
     url: "https://github.com/airbnb/lottie-web",
@@ -117,14 +100,14 @@ const all: Credit[] = [
     author: "Poimandres",
     url: "https://github.com/pmndrs/react-three-fiber",
     license: "MIT",
-    usage: "Render pulau 3D",
+    usage: "Studio render offline lapisan pulau (tidak dimuat di halaman)",
   },
   {
     name: "three.js",
     author: "three.js authors",
     url: "https://threejs.org",
     license: "MIT",
-    usage: "Mesin 3D",
+    usage: "Mesin 3D studio render offline",
   },
   {
     name: "GSAP (ScrollTrigger, SplitText)",
@@ -132,7 +115,7 @@ const all: Credit[] = [
     url: "https://gsap.com",
     license: "GSAP Standard License (gratis, termasuk komersial)",
     licenseUrl: "https://gsap.com/standard-license/",
-    usage: "Koreografi scroll & kamera",
+    usage: "Parallax scroll (desktop)",
   },
   {
     name: "Motion",
@@ -140,13 +123,6 @@ const all: Credit[] = [
     url: "https://motion.dev",
     license: "MIT",
     usage: "Animasi antarmuka",
-  },
-  {
-    name: "Lenis",
-    author: "darkroom.engineering",
-    url: "https://github.com/darkroomengineering/lenis",
-    license: "MIT",
-    usage: "Smooth scroll (desktop)",
   },
   {
     name: "Tilted Card (pola)",

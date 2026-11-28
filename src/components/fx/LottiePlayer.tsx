@@ -11,6 +11,22 @@ import { useReducedMotion } from "@/lib/motion-prefs";
 type Mode = "loop-visible" | "hover" | "trigger";
 
 let lib: Promise<typeof import("lottie-web/build/player/lottie_light")> | null = null;
+
+// Maksimal 3 animasi Lottie aktif bersamaan; yang paling lama dijeda.
+const MAX_ACTIVE = 3;
+const active: AnimationItem[] = [];
+function playLimited(a: AnimationItem, fromStart = false) {
+  const i = active.indexOf(a);
+  if (i >= 0) active.splice(i, 1);
+  active.push(a);
+  while (active.length > MAX_ACTIVE) active.shift()?.pause();
+  if (fromStart) a.goToAndPlay(0, true);
+  else a.play();
+}
+function stopTracking(a: AnimationItem) {
+  const i = active.indexOf(a);
+  if (i >= 0) active.splice(i, 1);
+}
 const loadLottie = () => (lib ??= import("lottie-web/build/player/lottie_light"));
 
 export default function LottiePlayer({
@@ -51,7 +67,7 @@ export default function LottiePlayer({
       anim.current = a;
       a.addEventListener("DOMLoaded", () => {
         if (reduced) a.goToAndStop(a.totalFrames - 1, true);
-        else if (mode === "loop-visible" && visible) a.play();
+        else if (mode === "loop-visible" && visible) playLimited(a);
       });
     };
 
@@ -62,21 +78,27 @@ export default function LottiePlayer({
         const a = anim.current;
         if (!a || reduced) return;
         if (mode === "loop-visible") {
-          if (visible) a.play();
-          else a.pause();
+          if (visible) playLimited(a);
+          else {
+            a.pause();
+            stopTracking(a);
+          }
         }
       },
-      { rootMargin: "200px" },
+      { rootMargin: "0px" }, // diputar hanya saat benar-benar terlihat
     );
     io.observe(el);
 
-    const onEnter = () => !reduced && anim.current?.goToAndPlay(0, true);
+    const onEnter = () => {
+      if (!reduced && anim.current) playLimited(anim.current, true);
+    };
     if (mode === "hover") el.parentElement?.addEventListener("pointerenter", onEnter);
 
     return () => {
       alive = false;
       io.disconnect();
       el.parentElement?.removeEventListener("pointerenter", onEnter);
+      if (anim.current) stopTracking(anim.current);
       anim.current?.destroy();
       anim.current = null;
     };
@@ -84,7 +106,7 @@ export default function LottiePlayer({
 
   useEffect(() => {
     if (mode !== "trigger" || !play || reduced) return;
-    anim.current?.goToAndPlay(0, true);
+    if (anim.current) playLimited(anim.current, true);
   }, [mode, play, reduced]);
 
   if (!src) return <>{fallback}</>;

@@ -1,15 +1,13 @@
 "use client";
 
 // Lapisan gerak global.
-// - Lenis (smooth scroll) hanya di desktop & bila motion diizinkan. Di layar
-//   sentuh scroll tetap native, jadi Lenis hanya menambah beban di HP.
+// - Scroll native di semua perangkat (Lenis dihapus: scrub GSAP sudah halus, dan dua
+//   sistem scroll yang bersaing ikut menambah beban).
 // - GSAP + ScrollTrigger + SplitText dimuat dinamis HANYA di desktop
 //   (mouse + layar lebar). Di HP/sentuh GSAP tidak diunduh sama sekali.
-// - Lenis ada di SmoothScroll.tsx, dimuat via next/dynamic hanya di desktop.
 // Komponen memakai useGsap() untuk koreografi scroll; null = jangan animasikan.
 
 import { createContext, useContext, useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import { LazyMotion } from "motion/react";
 import type { gsap as Gsap } from "gsap";
 import type { ScrollTrigger as ScrollTriggerT } from "gsap/ScrollTrigger";
@@ -24,7 +22,6 @@ export type GsapKit = {
 
 const GsapContext = createContext<GsapKit | null>(null);
 const loadMotionFeatures = () => import("@/lib/motion-features").then((r) => r.default);
-const SmoothScroll = dynamic(() => import("./SmoothScroll"), { ssr: false });
 
 /** GSAP kit when scroll choreography is allowed (desktop, motion OK), else null. */
 export function useGsap() {
@@ -75,7 +72,6 @@ export default function MotionRoot({ children }: { children: React.ReactNode }) 
   return (
     <LazyMotion features={loadMotionFeatures} strict>
       <GsapContext.Provider value={kit}>
-        {desktop && !reduced && <SmoothScroll kit={kit} />}
         {children}
       </GsapContext.Provider>
     </LazyMotion>

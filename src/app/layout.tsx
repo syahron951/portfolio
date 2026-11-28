@@ -6,7 +6,6 @@ import MotionRoot from "@/components/MotionRoot";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
-import Sky from "@/components/Sky";
 import ScrollLeaf from "@/components/fx/ScrollLeaf";
 import { themeInitScript } from "@/lib/theme-script";
 
@@ -53,7 +52,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           Lewati ke konten
         </a>
-        <Sky />
         <MotionRoot>
           <ScrollLeaf />
           <Navbar />

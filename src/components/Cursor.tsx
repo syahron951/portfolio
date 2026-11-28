@@ -1,57 +1,63 @@
 "use client";
 
-// Kursor lembut: lingkaran sage-200 transparan yang mengikuti pointer dengan
-// pegas tanpa pantulan, membesar di atas link/tombol.
+// Kursor lembut: lingkaran sage-200 transparan yang mengikuti pointer, membesar di atas
+// link/tombol. Tanpa state React per gerakan: pointermove hanya menyimpan target, satu
+// rAF menulis transform langsung ke elemen (lerp, tanpa pantulan). Hover = atribut DOM.
 // Hanya desktop (pointer: fine) dan bila gerak diizinkan.
 
-import { useEffect, useState } from "react";
-import { m, useMotionValue, useSpring } from "motion/react";
+import { useEffect, useRef } from "react";
 import { useIsDesktop, useReducedMotion } from "@/lib/motion-prefs";
 
-const spring = { stiffness: 380, damping: 40, mass: 0.6 }; // damping tinggi = tanpa pantulan
+const INTERACTIVE = "a, button, [role='button'], input, textarea, summary";
 
 export default function Cursor() {
   const desktop = useIsDesktop();
   const reduced = useReducedMotion();
   const enabled = desktop && !reduced;
-
-  const x = useMotionValue(-100);
-  const y = useMotionValue(-100);
-  const sx = useSpring(x, spring);
-  const sy = useSpring(y, spring);
-  const [hover, setHover] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!enabled) return;
+    const el = ref.current;
+    if (!enabled || !el) return;
     const root = document.documentElement;
     root.classList.add("has-cursor");
-    const move = (e: PointerEvent) => {
-      x.set(e.clientX);
-      y.set(e.clientY);
-      setVisible(true);
-      const t = e.target as Element | null;
-      setHover(!!t?.closest("a, button, [role='button'], input, textarea, summary"));
+    let tx = -100, ty = -100, x = -100, y = -100, raf = 0, last = 0;
+
+    const frame = (t: number) => {
+      const dt = Math.min(64, t - (last || t));
+      last = t;
+      const k = 1 - Math.exp(-dt / 55); // lerp lembut, tidak bergantung fps
+      x += (tx - x) * k;
+      y += (ty - y) * k;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(frame) : 0;
+      if (!raf) last = 0;
     };
-    const leave = () => setVisible(false);
+    const move = (e: PointerEvent) => {
+      tx = e.clientX;
+      ty = e.clientY;
+      el.dataset.visible = "";
+      const hover = !!(e.target as Element | null)?.closest?.(INTERACTIVE);
+      if (hover !== el.hasAttribute("data-hover")) el.toggleAttribute("data-hover", hover);
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    const leave = () => delete el.dataset.visible;
     window.addEventListener("pointermove", move, { passive: true });
     document.addEventListener("pointerleave", leave);
     return () => {
       root.classList.remove("has-cursor");
       window.removeEventListener("pointermove", move);
       document.removeEventListener("pointerleave", leave);
+      cancelAnimationFrame(raf);
     };
-  }, [enabled, x, y]);
+  }, [enabled]);
 
   if (!enabled) return null;
-
   return (
-    <m.div
+    <div
+      ref={ref}
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-[90] rounded-full border border-accent-soft bg-accent-soft/25"
-      style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}
-      animate={{ width: hover ? 44 : 18, height: hover ? 44 : 18, opacity: visible ? 1 : 0 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      className="pointer-events-none fixed left-0 top-0 z-[90] size-[18px] rounded-full border border-accent-soft bg-accent-soft/25 opacity-0 transition-[opacity,scale] duration-500 ease-[var(--ease-mist)] will-change-transform data-[hover]:scale-[2.4] data-[visible]:opacity-100"
     />
   );
 }

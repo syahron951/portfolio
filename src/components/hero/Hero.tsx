@@ -2,7 +2,6 @@ import { Fragment } from "react";
 import { site } from "@/config/site";
 import { hero } from "@/content/home";
 import Button from "@/components/Button";
-import HeroVisual from "./HeroVisual";
 
 // Bab 1 — "Pagi". Satu-satunya <h1>. Kata-kata muncul blur → tajam lewat CSS
 // (.word-in) supaya terlihat sejak paint pertama.
@@ -26,7 +25,7 @@ export default function Hero() {
   return (
     <section id="pagi" aria-labelledby="pagi-judul" className="relative overflow-clip">
       <div className="mx-auto grid min-h-svh max-w-6xl items-center gap-6 px-5 pb-16 pt-24 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-4 lg:pb-10">
-        <div className="relative z-10 order-2 lg:order-1">
+        <div className="relative z-10">
           <p className="word-in flex items-center gap-3 text-sm font-medium text-accent">
             <span aria-hidden className="h-px w-8 bg-accent-soft" />
             {hero.label}
@@ -83,10 +82,6 @@ export default function Hero() {
               </div>
             )}
           </dl>
-        </div>
-
-        <div className="order-1 mx-auto w-[min(88vw,30rem)] lg:order-2 lg:-mr-10 lg:w-[min(48vw,40rem)]">
-          <HeroVisual />
         </div>
       </div>
     </section>

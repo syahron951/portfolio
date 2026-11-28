@@ -15,7 +15,7 @@ export default function CreditsPage() {
       <Link href="/" className="inline-flex min-h-11 items-center text-sm text-text-soft transition-colors hover:text-text">
         ← Kembali ke beranda
       </Link>
-      <div className="mt-8 rounded-[var(--radius-plate)] bg-surface/85 p-7 shadow-mist ring-1 ring-line backdrop-blur-xl sm:p-10">
+      <div className="mt-8 rounded-[var(--radius-plate)] bg-panel-solid p-7 shadow-mist ring-1 ring-line sm:p-10">
         <h1 className="text-[clamp(2.4rem,6vw,3.6rem)] font-light tracking-[-0.04em]">Kredit aset</h1>
         <p className="mt-4 max-w-[60ch] text-lg text-text-soft">
           Situs ini dibangun dengan bantuan karya open source. Terima kasih kepada para pembuatnya.

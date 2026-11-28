@@ -53,7 +53,7 @@ export default function Navbar() {
     >
       <div
         className={`transition-[background-color,backdrop-filter,box-shadow] duration-500 ${
-          solid ? "bg-bg/75 shadow-[0_1px_0_var(--color-line)] backdrop-blur-xl" : "bg-transparent"
+          solid ? "bg-panel-solid shadow-[0_1px_0_var(--color-line)]" : "bg-transparent"
         }`}
       >
         <nav

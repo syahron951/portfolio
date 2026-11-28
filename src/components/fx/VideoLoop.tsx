@@ -8,6 +8,14 @@ import { useReducedMotion } from "@/lib/motion-prefs";
 
 export type VideoSrc = { webm?: string; mp4: string; poster?: string };
 
+// Maksimal satu video berputar di halaman: video yang mulai diputar menjeda yang lain.
+let current: HTMLVideoElement | null = null;
+function playExclusive(v: HTMLVideoElement) {
+  if (current && current !== v) current.pause();
+  current = v;
+  v.play().catch(() => {});
+}
+
 export default function VideoLoop({
   src,
   className = "",
@@ -30,7 +38,7 @@ export default function VideoLoop({
     if (!v || reduced || playOn !== "hover") return;
     const host = v.closest(".group") ?? v;
     const enter = () => {
-      if (v.dataset.armed) v.play().catch(() => {});
+      if (v.dataset.armed) playExclusive(v);
       else setArmed(true); // sumber dipasang → efek di bawah memuat & memutar
     };
     const leave = () => v.pause();
@@ -48,7 +56,7 @@ export default function VideoLoop({
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          if (v.dataset.armed) v.play().catch(() => {});
+          if (v.dataset.armed) playExclusive(v);
           else setArmed(true);
         } else v.pause();
       },
@@ -64,7 +72,7 @@ export default function VideoLoop({
     if (!armed || !v) return;
     v.dataset.armed = "1";
     v.load();
-    v.play().catch(() => {});
+    playExclusive(v);
   }, [armed]);
 
   if (reduced) {

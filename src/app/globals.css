@@ -31,6 +31,9 @@
   --color-accent: var(--color-sage-600);
   --color-accent-soft: var(--color-sage-200);
   --color-on-accent: var(--color-mist-0);
+  /* Panel di depan panggung: padat tanpa backdrop-filter (blur di atas lapisan bergerak = lag). */
+  --color-panel: rgb(248 248 244 / 0.82);
+  --color-panel-solid: rgb(248 248 244 / 0.94);
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
@@ -54,6 +57,8 @@ html.dark {
   --color-accent: var(--color-sage-200);
   --color-accent-soft: #4f6b5c;
   --color-on-accent: var(--color-forest);
+  --color-panel: rgb(31 42 36 / 0.86);
+  --color-panel-solid: rgb(31 42 36 / 0.95);
   --shadow-mist: 0 1px 2px rgb(0 0 0 / 0.2), 0 16px 40px -16px rgb(0 0 0 / 0.45);
 }
 
@@ -101,10 +106,8 @@ html.dark body::after { opacity: 0.04; }
 h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; line-height: 1.08; }
 p { text-wrap: pretty; }
 
-/* Lenis (desktop). Tanpa Lenis (HP) pakai smooth scroll native untuk link anchor. */
-html:not(.lenis) { scroll-behavior: smooth; }
-html.lenis, html.lenis body { height: auto; }
-.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+/* Scroll native (tanpa Lenis); anchor link meluncur halus. */
+html { scroll-behavior: smooth; }
 
 /* Fokus terlihat untuk semua kontrol. */
 :focus-visible {
@@ -148,6 +151,108 @@ html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
     from { opacity: 0; filter: blur(10px); transform: translateY(0.18em); }
     to { opacity: 1; filter: blur(0); transform: none; }
   }
+}
+
+/* ───────────── Panggung parallax 2.5D (Stage.tsx) — hanya transform & opacity ───────────── */
+.stage { --mx: 0; --my: 0; contain: strict; }
+.stage-sky {
+  background:
+    radial-gradient(120% 70% at 72% 18%, rgb(255 253 244 / 0.9), transparent 60%),
+    linear-gradient(180deg, #f8f8f4 0%, #eef1ea 45%, #dfe6db 100%);
+}
+html.dark .stage-sky {
+  background:
+    radial-gradient(110% 70% at 70% 15%, rgb(74 93 81 / 0.45), transparent 60%),
+    linear-gradient(180deg, #1f2a24 0%, #1a241e 50%, #151d18 100%);
+}
+/* Mouse (desktop): maks. 10 px untuk lapisan paling depan. */
+.p-mouse {
+  transform: translate3d(calc(var(--mx) * var(--depth) * -0.5px), calc(var(--my) * var(--depth) * -0.3px), 0);
+  will-change: transform;
+}
+.p-scroll { will-change: transform; }
+
+/* Kabut: tile lebar 2× layar, digeser −50% → loop mulus. */
+.stage-fog {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+}
+.stage-fog-far { top: 30%; height: 70%; opacity: 0.9;
+  background-image: image-set(url("/stage/light/fog-far-1280.avif") type("image/avif"), url("/stage/light/fog-far-1280.webp") type("image/webp")); }
+.stage-fog-near { top: 48%; height: 60%; opacity: 0.85;
+  background-image: image-set(url("/stage/light/fog-near-1280.avif") type("image/avif"), url("/stage/light/fog-near-1280.webp") type("image/webp")); }
+html.dark .stage-fog-far { background-image: image-set(url("/stage/dark/fog-far-1280.avif") type("image/avif"), url("/stage/dark/fog-far-1280.webp") type("image/webp")); }
+html.dark .stage-fog-near { background-image: image-set(url("/stage/dark/fog-near-1280.avif") type("image/avif"), url("/stage/dark/fog-near-1280.webp") type("image/webp")); }
+@media (min-width: 1024px) {
+  .stage-fog-far { background-image: image-set(url("/stage/light/fog-far-2560.avif") type("image/avif"), url("/stage/light/fog-far-2560.webp") type("image/webp")); }
+  .stage-fog-near { background-image: image-set(url("/stage/light/fog-near-2560.avif") type("image/avif"), url("/stage/light/fog-near-2560.webp") type("image/webp")); }
+  html.dark .stage-fog-far { background-image: image-set(url("/stage/dark/fog-far-2560.avif") type("image/avif"), url("/stage/dark/fog-far-2560.webp") type("image/webp")); }
+  html.dark .stage-fog-near { background-image: image-set(url("/stage/dark/fog-near-2560.avif") type("image/avif"), url("/stage/dark/fog-near-2560.webp") type("image/webp")); }
+}
+
+/* Pulau per bab: crossfade + zoom pelan saat bab aktif berganti. */
+.stage-island {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.4s var(--ease-mist), transform 2.2s var(--ease-mist);
+}
+.stage-island-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 20% 50%; }
+.stage:not([data-active]) .stage-island[data-k="0"],
+.stage[data-active="0"] .stage-island[data-k="0"],
+.stage[data-active="1"] .stage-island[data-k="1"],
+.stage[data-active="2"] .stage-island[data-k="2"],
+.stage[data-active="3"] .stage-island[data-k="3"],
+.stage[data-active="4"] .stage-island[data-k="4"],
+.stage[data-active="5"] .stage-island[data-k="5"] { opacity: 1; transform: none; }
+
+/* Rumput depan: satu gambar lebar, dibagi dua sisi agar masing-masing bergoyang dari pangkalnya. */
+.stage-fg {
+  position: absolute;
+  bottom: -2%;
+  width: 50%;
+  height: 34%;
+  background-repeat: no-repeat;
+  background-size: 200% auto;
+  background-image: image-set(url("/stage/light/fg-1280.avif") type("image/avif"), url("/stage/light/fg-1280.webp") type("image/webp"));
+}
+.stage-fg-left { left: 0; background-position: 0% 100%; transform-origin: 0% 100%; }
+.stage-fg-right { right: 0; background-position: 100% 100%; transform-origin: 100% 100%; }
+html.dark .stage-fg { background-image: image-set(url("/stage/dark/fg-1280.avif") type("image/avif"), url("/stage/dark/fg-1280.webp") type("image/webp")); }
+@media (min-width: 1024px) {
+  .stage-fg { background-image: image-set(url("/stage/light/fg-2560.avif") type("image/avif"), url("/stage/light/fg-2560.webp") type("image/webp")); }
+  html.dark .stage-fg { background-image: image-set(url("/stage/dark/fg-2560.avif") type("image/avif"), url("/stage/dark/fg-2560.webp") type("image/webp")); }
+}
+@media (max-width: 767px) { .stage-fg { height: 22%; width: 70%; } .stage-island-img { object-position: 78% 50%; } }
+
+/* Gerak ambien (CSS saja, jalan terus tanpa JS). */
+@keyframes amb-drift { to { transform: translate3d(-50%, 0, 0); } }
+@keyframes amb-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
+@keyframes amb-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .amb-drift .stage-fog { animation: amb-drift 48s linear infinite; }
+  .amb-drift-slow .stage-fog { animation: amb-drift 60s linear infinite; }
+  .amb-float { animation: amb-float 9s ease-in-out infinite; }
+  .amb-sway { animation: amb-sway 7s ease-in-out infinite; }
+  .amb-sway-r { animation: amb-sway 8.5s ease-in-out infinite reverse; }
+}
+
+/* Layar sentuh: parallax scroll via CSS scroll-timeline (½ jarak desktop), tanpa JS. */
+@keyframes p-scroll { to { transform: translate3d(0, calc(var(--depth) * -0.5vh), 0); } }
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .p-scroll { animation: p-scroll linear both; animation-timeline: scroll(root block); }
+  }
+}
+
+/* Reduced motion: semua lapisan diam; bab berganti dengan crossfade saja (tanpa zoom). */
+@media (prefers-reduced-motion: reduce) {
+  .p-mouse { transform: none; }
+  .stage-island { transform: none; transition: opacity 0.6s linear !important; }
 }
 
 /* Burung / kupu-kupu melintas pelan di bab Sapa (mati saat reduced-motion). */
